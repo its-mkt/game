@@ -5,7 +5,7 @@
  *   id, title, lead, startLabel, emptyHint,
  *   crash: { face, main, cause, who },      결과 직전 전체 화면 문구
  *   makeUnit(name) → <li>,                  [data-controls] 안에 참가·삭제 버튼이 들어간다
- *   play(names, result, ui) → gsap 타임라인  끝나면 ui.done() 을 부른다
+ *   play(names, result, ui) → gsap 타임라인 (또는 kill() 이 있는 객체). 끝나면 ui.done() 을 부른다
  * })
  */
 (function () {
@@ -270,7 +270,7 @@
       addNames(text);
     });
     $('units').addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
+      const btn = e.target.closest('[data-act]');
       if (!btn) return;
       const { act } = btn.dataset;
       const { name } = btn.closest('li').dataset;
