@@ -16,6 +16,8 @@
   const MIN_SLOTS = 8;
   const NAME_MAX = 12;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 창이 가려지면 브라우저가 화면을 1초에 한 번만 그린다. 그때도 게임은 실제 시간대로 흐르게 한다 (GSAP 기본값은 느려짐) */
+  gsap.ticker.lagSmoothing(2000, 33);
 
   const SIDE = `
     <div class="order" id="setup">
