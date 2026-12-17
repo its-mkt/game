@@ -6,6 +6,9 @@
 |---|---|---|
 | 1 | `server-survival` | 서버실 생존기 |
 | 2 | `delivery-race` | 납품 레이스 |
+| 3 | `cable-ladder` | 랜선 사다리 |
+| 4 | `approval` | 결재 올립니다 (직접 눌러 진행, 순서는 결과와 무관) |
+| 5 | `ceo-talk` | 대표님 면담 |
 
 - 실행: `start-local.cmd` (http://localhost:8000/) 또는 `index.html` 더블클릭
 - 공개 주소: https://its.itket.com/game/ (`main` 에 push 하면 GitHub Pages 가 반영). GitHub 저장소 이름이 `its-mkt/game` 이어야 이 경로로 열린다. 그래서 파일 경로는 모두 상대 경로로 쓴다
