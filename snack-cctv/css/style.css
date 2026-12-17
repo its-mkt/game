@@ -1,0 +1,112 @@
+/* 탕비실 CCTV: 과자색 조사실, 초록빛 감시 화면, 키 재는 벽 앞의 용의자 */
+:root{--choco:#3a2118;--choco-d:#24130d;--biscuit:#e8c48d;--crash:#5a2c17}
+body{background:var(--choco)}
+.room{
+  min-height:var(--vh);display:grid;grid-template:auto auto/minmax(0,620px) minmax(0,400px);grid-template-areas:"cctv side" "lineup side";
+  gap:16px 40px;justify-content:center;align-content:center;padding:24px;
+}
+.cctv{grid-area:cctv}
+.lineup{grid-area:lineup}
+.side{grid-area:side;align-self:center}
+
+/* 감시 화면 */
+.cctv{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:10px solid var(--choco-d);background:#0a0f0c;color:#e9fff1}
+.lens{position:absolute;inset:0;transform-origin:56% 46%}
+.pantry{display:block;width:100%;height:100%}
+.thief{position:absolute;left:47%;bottom:0;width:26%;visibility:hidden}
+.thief svg{display:block;width:100%}
+.someone .thief{visibility:visible}
+.empty .cookie{display:none}
+/* 주사선 */
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 3px,#0a1f1438 3px 5px),#1f5a3a2e}
+.osd{position:absolute;font:700 15px/1.4 Galmuri11,"Malgun Gothic",sans-serif;background:#000000a6;padding:2px 8px}
+.place{left:10px;top:10px}
+.rec{right:10px;bottom:10px}
+.noise{position:absolute;inset:-60px;opacity:0;background:
+  repeating-conic-gradient(#fff 0 .00009%,#0000 0 .00021%) 40% 30%/190px 170px,#39423d}
+.static .noise,.lost-on .noise{opacity:1;animation:grain .3s steps(4) infinite}
+.work .noise{opacity:.28;animation:grain .3s steps(4) infinite}
+.work .scan::after{content:"";position:absolute;left:0;right:0;height:5px;background:#9dffc4;animation:sweep .75s linear infinite}
+.lost{display:none;position:absolute;inset:0;place-items:center;font:700 44px/1 Galmuri11,"Malgun Gothic",sans-serif}
+.lost-on .lost{display:grid}
+.lost-on .noise{filter:brightness(.4)}
+.closeup{display:none;position:absolute;inset:0;background:#8fb3a0}
+.caught .closeup{display:block;animation:slam .18s ease-out}
+.closeup svg{position:absolute;left:50%;bottom:0;height:104%;translate:-50% 0}
+.closeup strong{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:#d4301f;color:#fff;text-align:center;font:700 34px/1.3 Galmuri11,"Malgun Gothic",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes grain{to{transform:translate(48px,-40px)}}
+@keyframes sweep{from{top:0}to{top:100%}}
+@keyframes slam{from{transform:scale(1.5)}}
+
+/* 용의자 줄: 벽의 키 눈금 */
+.lineup{min-width:0;background:repeating-linear-gradient(#0000 0 22px,#b98a5259 22px 24px),var(--biscuit);border-bottom:10px solid #8a5a33}
+.units{list-style:none;padding:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;--p:54px}
+.suspect{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;transition:opacity .25s}
+.person{width:var(--p);height:var(--p)}
+.person svg{display:block;width:100%;height:100%}
+.plate{width:100%;background:#fff;border:2px solid var(--choco);text-align:center;padding:1px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 16px/1.4 Galmuri11,"Malgun Gothic",sans-serif}
+.free{display:none;position:absolute;left:50%;top:26%;translate:-50% 0;background:#14803f;color:#fff;font-weight:400;font-size:14px;line-height:24px;padding:0 10px;white-space:nowrap}
+.controls{display:flex;gap:4px;margin-top:4px}
+.controls button{height:32px;padding:0 8px;line-height:1;background:#fff;border:2px solid var(--choco)}
+.controls button:hover{background:#fff3da}
+.controls button[aria-pressed=false]{background:var(--choco);color:#fff}
+.off .person{filter:brightness(0);opacity:.3}
+.slot{min-height:70px;border:3px dashed #a9784a}
+.slot.hint{display:grid;place-items:center;padding:6px;text-align:center}
+
+/* 수사 중 */
+.tense .person svg{animation:shiver .18s steps(2,jump-none) infinite}
+.check .plate{background:var(--tape)}
+.out .person{filter:brightness(0);opacity:.22}
+.out .person svg{animation:none}
+.out .plate{background:#cdb48f;border-color:#a07a50;color:#4e3423}
+.out .free{display:block}
+.back{animation:drag .5s ease-out}
+.back .plate{background:#d4301f;color:#fff}
+.spot .plate{background:#fff;outline:4px solid var(--tape)}
+.guilty .plate{background:#d4301f;color:#fff}
+[data-phase=final] .suspect:not(.out){transition:none}
+[data-phase=final]:has(.spot) .suspect:not(.spot){filter:brightness(.45)}
+[data-phase=final]{background:#120906}
+[data-phase=final] .lineup{background-color:#a37f51}
+@keyframes shiver{from{transform:translateX(-1px)}to{transform:translateX(1px)}}
+@keyframes drag{from{transform:translateX(60px)}}
+
+[data-phase=play] .room,[data-phase=final] .room{grid-template:auto 1fr/minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"cctv side" "cctv lineup";max-width:1400px;margin:0 auto;gap:16px 20px;align-content:center;padding:20px}
+[data-phase=play] .room,[data-phase=final] .room{grid-template-rows:auto auto}
+[data-phase=play] .cctv,[data-phase=final] .cctv{align-self:center}
+[data-phase=play] .side,[data-phase=final] .side{align-self:end}
+[data-phase=play] .lineup,[data-phase=final] .lineup{align-self:start}
+[data-phase=play] .controls,[data-phase=final] .controls,[data-phase=play] .slot,[data-phase=final] .slot{display:none}
+[data-phase=play] .units,[data-phase=final] .units{--p:84px}
+[data-phase=play] .units:has(:nth-child(9)),[data-phase=final] .units:has(:nth-child(9)){--p:clamp(34px,calc((var(--vh) - 330px)/4 - 28px),62px)}
+.monitor{position:relative}
+.screen{min-height:196px;background:#fff6e4;color:var(--ink);border:8px solid var(--choco-d);padding:14px 20px}
+.count{color:#7a4a26;padding-right:130px}
+.screen h2{font-size:32px;margin:12px 0 6px;color:var(--choco)}
+[data-phase=final] .screen h2{color:#b3261a}
+.line{font-size:20px;line-height:30px;min-height:60px}
+.skip{position:absolute;top:18px;right:18px;margin:0;padding:8px 12px;background:var(--choco)}
+
+@media (max-width:860px){
+  .room{grid-template:none/minmax(0,1fr);grid-template-areas:"side" "lineup";gap:16px;padding:16px;align-content:start}
+  [data-phase=setup] .cctv{display:none}
+  .units{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-phase=play] .room,[data-phase=final] .room{grid-template:none/minmax(0,1fr);grid-template-areas:"side" "cctv" "lineup";gap:8px;padding:8px;align-content:start}
+  .cctv{border-width:5px}
+  .osd{font-size:12px}
+  .place{left:5px;top:5px}
+  .rec{right:5px;bottom:5px}
+  .lost{font-size:28px}
+  .closeup strong{font-size:22px;padding:4px 8px}
+  .screen{min-height:0;border-width:5px;padding:8px 12px}
+  .screen h2{font-size:22px;margin:4px 0 2px}
+  .count{padding-right:112px}
+  .line{font-size:15px;line-height:22px;min-height:44px}
+  .skip{top:10px;right:10px;padding:5px 9px}
+  .lineup{border-bottom-width:6px}
+  [data-phase=play] .units,[data-phase=final] .units{--p:clamp(40px,calc((var(--vh) - 420px)/2 - 30px),84px);grid-template-columns:repeat(4,minmax(0,1fr));padding:8px;gap:8px 6px}
+  [data-phase=play] .units:has(:nth-child(9)),[data-phase=final] .units:has(:nth-child(9)){--p:clamp(26px,calc((var(--vh) - 404px)/4 - 28px),60px);gap:6px}
+  [data-phase=play] .plate,[data-phase=final] .plate{font-size:13px;padding:0 2px;border-width:1px}
+  [data-phase=play] .free,[data-phase=final] .free{font-size:12px;line-height:18px;padding:0 6px}
+}

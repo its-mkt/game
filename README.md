@@ -9,6 +9,7 @@
 | 3 | `phone-relay` | 전화 돌리기 |
 | 4 | `ransomware` | 랜섬웨어 해체 (직접 뽑음, 숨겨 둔 함정 케이블을 뽑은 사람이 물주) |
 | 5 | `ceo-talk` | 대표님 면담 |
+| 6 | `snack-cctv` | 탕비실 CCTV (하나 남은 과자를 먹은 범인 찾기) |
 
 - 실행: `start-local.cmd` (http://localhost:8000/) 또는 `index.html` 더블클릭
 - 공개 주소: https://its.itket.com/game/ (`main` 에 push 하면 GitHub Pages 가 반영). GitHub 저장소 이름이 `its-mkt/game` 이어야 이 경로로 열린다. 그래서 파일 경로는 모두 상대 경로로 쓴다
@@ -18,7 +19,7 @@
 - `index.html`, `games.js`: 게임 선택 화면과 목록
 - `common/draw.js`: 추첨 (`crypto.getRandomValues`, DOM 없음)
 - `common/thrill.js`: 심장 박동, 충격, 효과음 (결과에 관여하지 않음)
-- `common/shell.js`, `common/common.css`: 명단, 물주 수, 중계 화면, 견적서 결과
+- `common/shell.js`, `common/common.css`: 위쪽 헤더(게임 목록, 바로 가기, 소리), 명단, 물주 수, 중계 화면, 견적서 결과
 - `<게임>/js/game.js`: 결과에 맞춘 진행 순서 (DOM 없음), `<게임>/js/app.js`: 연출
 
 ## 게임 추가

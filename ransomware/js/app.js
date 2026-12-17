@@ -216,7 +216,7 @@
     progress(0);
     document.body.classList.remove('ready', 'hurry');
     ui.heart(64);
-    say('서버가 감염됐습니다', round.traps.length > 1 ? `케이블 중 ${round.traps.length}개가 함정입니다.` : '케이블 중 하나가 함정입니다.');
+    say('고객사 서버가 감염됐습니다', round.traps.length > 1 ? `케이블 중 ${round.traps.length}개가 함정입니다.` : '케이블 중 하나가 함정입니다.');
     tl = gsap.timeline();
     tl.call(next, null, 2.4);
     return {
@@ -231,7 +231,7 @@
   init({
     id: 'ransomware',
     title: '랜섬웨어 해체',
-    lead: `서버에 꽂힌 케이블을 차례대로 하나씩 뽑습니다. 제한 시간은 ${LIMIT}초. 함정 케이블을 뽑은 사람이 오늘 커피를 삽니다.`,
+    lead: `고객사 서버에 꽂힌 케이블을 차례대로 하나씩 뽑습니다. 제한 시간은 ${LIMIT}초. 함정 케이블을 뽑은 사람이 오늘 커피를 삽니다.`,
     startLabel: '해체 시작',
     emptyHint: '이름을 추가하면 대응팀에 들어갑니다',
     crash: { face: '잠김', main: '모든 파일이 암호화되었습니다.', cause: '복구 비용: 커피 전원 분', who: '케이블을 뽑은 사람:' },

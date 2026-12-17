@@ -15,7 +15,7 @@
   button.className = 'sound';
   const label = () => { button.textContent = on ? '소리 끄기' : '소리 켜기'; };
   label();
-  document.body.append(pulse, button);
+  document.body.append(pulse);
   const stage = () => document.querySelector('#room > :first-child');
 
   /* 브라우저는 사용자가 누른 뒤에만 소리를 허용하므로 시작 버튼에서 부른다 */
@@ -94,5 +94,5 @@
     gsap.set(stage(), { clearProps: 'transform' });
   }
 
-  window.ItsThrill = { unlock, heart, hit, tick, ring, pop, stop };
+  window.ItsThrill = { button, unlock, heart, hit, tick, ring, pop, stop };
 })();

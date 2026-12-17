@@ -1,6 +1,6 @@
 /* 서버실: 밝은 벽과 이중 바닥 타일. 결승에서만 불이 꺼진다 */
 .room{
-  min-height:100vh;display:grid;grid-template-columns:minmax(0,600px) minmax(0,400px);
+  min-height:var(--vh);display:grid;grid-template-columns:minmax(0,600px) minmax(0,400px);
   gap:56px;justify-content:center;align-items:end;padding:32px 32px 48px;
   background:
     linear-gradient(var(--steel) 0 0) 0 calc(100% - 92px)/100% 4px no-repeat,
@@ -13,7 +13,8 @@
 
 /* 랙 */
 .rack{background:var(--steel);border:solid var(--steel-deep);border-width:14px 18px 20px;box-shadow:0 12px 0 -2px #0004}
-.units{list-style:none;padding:6px 0;display:grid;gap:4px;--h:clamp(30px,calc((100vh - 170px)/var(--slots,8) - 4px),64px);grid-auto-rows:var(--h)}
+.brand{padding:2px 12px 8px;color:#fff;font:700 18px/28px Galmuri11,"Malgun Gothic",sans-serif;text-align:center}
+.units{list-style:none;padding:6px 0;display:grid;gap:4px;--h:clamp(30px,calc((var(--vh) - 208px)/var(--slots,8) - 4px),64px);grid-auto-rows:var(--h)}
 .unit{position:relative;min-width:0;background:var(--steel-deep);overflow:hidden}
 .bay,.face{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 12px}
 .bay{color:#a9bac7;justify-content:space-between;visibility:hidden}
@@ -63,11 +64,15 @@
 @media (max-width:860px){
   .room{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px 16px 32px;align-items:start;align-content:start}
   .side{order:-1;align-self:start}
+  .brand{padding:0 8px 4px;font-size:15px;line-height:22px}
   .units{--h:44px}
-  [data-phase=play] .units,[data-phase=final] .units{--h:clamp(22px,calc((100vh - 312px)/var(--slots,8) - 4px),44px)}
+  [data-phase=play] .units,[data-phase=final] .units{--h:clamp(16px,calc((var(--vh) - 356px)/var(--slots,8) - 4px),44px)}
   .screen{min-height:196px;padding:14px;border-width:8px}
   .screen h2{margin:8px 0}
   .line{font-size:15px}
+  .count{padding-right:118px;line-height:22px}
+  [data-phase=play] .face,[data-phase=final] .face{border-bottom-width:2px}
+  [data-phase=play] .tape,[data-phase=final] .tape{padding-block:0;line-height:1.05}
   .monitor{position:relative}
   .skip{position:absolute;top:14px;right:14px;margin:0;padding:8px 10px}
 }

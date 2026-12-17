@@ -1,12 +1,14 @@
 /* 랜섬웨어 해체: 어두운 보라색 서버실, 붉은 시한 숫자, 색색의 케이블 */
 :root{--night:#1c1033;--night-2:#2a1a4a;--alarm:#ff3b5c;--metal:#b9b3c9;--metal-d:#857d9b;--crash:#8a0f2a}
 body{background:var(--night)}
-.room{min-height:100vh;display:grid;grid-template-columns:minmax(0,700px) minmax(0,400px);gap:40px;justify-content:center;align-items:center;padding:32px}
+.room{min-height:var(--vh);display:grid;grid-template-columns:minmax(0,700px) minmax(0,400px);gap:40px;justify-content:center;align-items:center;padding:32px}
 .board{min-width:0}
 .bomb,.cables{display:none}
 .units{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 
 /* 대응팀 명찰 */
+.brand{margin-bottom:12px;color:#fff;font:700 18px/1.5 Galmuri11,"Malgun Gothic",sans-serif;text-align:center}
+[data-phase=play] .brand{margin:12px 0 0}
 .agent,.slot{min-width:0;min-height:104px}
 .agent{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:8px;background:var(--metal);border-bottom:8px solid var(--metal-d);padding:8px;text-align:center}
 .badge{font:700 20px/1.3 Galmuri11,"Malgun Gothic",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -50,7 +52,7 @@ body{background:var(--night)}
 [data-phase=play] .room{grid-template-columns:minmax(0,1040px);gap:14px;align-content:center;padding:20px}
 [data-phase=play] .side{order:-1}
 [data-phase=play] :is(.controls,.slot){display:none}
-[data-phase=play] .units{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:14px}
+[data-phase=play] .units{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:8px}
 [data-phase=play] .agent{min-height:0;border-bottom-width:5px;padding:4px}
 [data-phase=play] .badge{font-size:15px}
 .agent.now{background:var(--tape);outline:4px solid #fff}
@@ -77,17 +79,18 @@ body{background:var(--night)}
   .room{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px;align-content:start}
   .side{order:-1}
   .units{grid-template-columns:repeat(2,minmax(0,1fr))}
-  [data-phase=play] .room{grid-template-columns:minmax(0,1fr);padding:8px 8px 52px;gap:8px;align-content:start}
-  [data-phase=play] .bomb{padding:8px 12px 10px;border-width:5px}
+  [data-phase=play] .room{grid-template-columns:minmax(0,1fr);padding:8px;gap:8px;align-content:start}
+  [data-phase=play] .bomb{padding:6px 12px 8px;border-width:5px}
   .digits{font-size:48px}
   .track{height:12px;margin-top:6px}
-  .cable{height:210px}
+  .cable{height:200px}
   [data-phase=play] .cables.many{grid-template-columns:repeat(var(--half),minmax(0,1fr));background:repeating-linear-gradient(var(--metal) 0 70px,var(--metal-d) 70px 76px,var(--night-2) 76px 136px)}
   .many .cable{height:136px;overflow:hidden}
   .many .jack{top:30px;width:32px}
   .many .plug{top:38px}
   .who{font-size:13px;top:4px;line-height:22px}
-  [data-phase=play] .units{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
+  [data-phase=play] .units{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:4px}
+  [data-phase=play] .brand{margin-top:6px;font-size:14px}
   [data-phase=play] .agent{padding:2px 3px;border-bottom-width:4px}
   [data-phase=play] .badge{font-size:13px}
   .screen{padding:10px 12px 52px}

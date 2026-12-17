@@ -86,7 +86,7 @@
         ui.heart(62);
         ui.ring();
         setRage(12, 0.8);
-        say(round ? '또 전화가 옵니다' : '전화가 왔습니다', round ? '이번에는 다른 고객님입니다.' : '화가 많이 난 고객님입니다.');
+        say('네, 아이티스정보통신입니다', round ? '또 전화가 왔습니다. 이번에는 다른 고객님입니다.' : '화가 많이 난 고객님입니다.');
         gsap.set(handset, { x: board.clientWidth / 2 - handset.offsetWidth / 2, y: 30, opacity: 1 });
       }, null, t);
       t += 2;

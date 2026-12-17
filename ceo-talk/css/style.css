@@ -2,7 +2,7 @@
 :root{--wall-c:#f3ead8;--carpet:#4f9a94;--carpet-2:#478d87;--wood:#e0b27a;--wood-d:#b98850;--crash:#1f5f63}
 body{background:#23494d}
 .room{
-  min-height:100vh;display:grid;grid-template-columns:minmax(0,700px) minmax(0,400px);
+  min-height:var(--vh);display:grid;grid-template-columns:minmax(0,700px) minmax(0,400px);
   gap:40px;justify-content:center;align-items:center;padding:32px;
 }
 .office{position:relative;min-width:0;border:8px solid #17353a;
@@ -11,6 +11,7 @@ body{background:#23494d}
 /* 창문 */
 .wall::before{content:"";position:absolute;left:24px;top:18px;width:min(46%,300px);height:54px;border:6px solid #fff;outline:2px solid #cbbd9f;
   background:linear-gradient(90deg,#0000 calc(50% - 3px),#fff 0 calc(50% + 3px),#0000 0),linear-gradient(#a9d8ee 60%,#8fb7a0 0)}
+.brand{position:absolute;left:24px;top:18px;width:min(46%,300px);height:54px;display:grid;grid-template-columns:1fr 1fr;place-items:center;color:#17353a;font:700 22px/1 Galmuri11,"Malgun Gothic",sans-serif;white-space:nowrap}
 .door{position:absolute;right:28px;bottom:-8px;width:62px;height:94px;background:#7b4a26;border:5px solid #56321a;border-bottom:0;color:#fff}
 .door span{position:absolute;left:50%;top:10px;translate:-50% 0;background:var(--tape);color:#1b1b1b;padding:0 5px;font-size:13px;line-height:20px;white-space:nowrap}
 .door::after{content:"";position:absolute;right:6px;top:52px;width:7px;height:7px;background:var(--tape)}
@@ -41,6 +42,8 @@ body{background:#23494d}
 .look .plate{background:var(--tape)}
 .called .plate{background:#d4301f;color:#fff}
 .walking .person{z-index:6}
+/* 한 명이 불려 가는 동안 나머지 자리는 어두워진다 */
+.units:has(.walking) .seat:not(.walking,.gone,.safe){filter:brightness(.5)}
 .safe .person svg{animation:hop .34s ease-out 2}
 .safe .free{display:block;top:calc(100% - 2px);translate:-50% 0}
 @keyframes shiver{from{transform:translateX(-1px)}to{transform:translateX(1px)}}
@@ -75,6 +78,8 @@ body{background:#23494d}
   .office{border-width:5px}
   [data-phase=play] .wall,[data-phase=final] .wall{height:84px}
   [data-phase=play] .wall::before,[data-phase=final] .wall::before{top:12px;height:44px}
+  .brand{font-size:15px}
+  [data-phase=play] .brand,[data-phase=final] .brand{top:12px;height:44px}
   .door{width:52px;height:76px;right:12px}
   .door::after{top:44px}
   [data-phase=play] .units,[data-phase=final] .units{--p:56px;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 16px;padding:20px 22px 14px 8px}
