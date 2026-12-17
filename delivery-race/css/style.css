@@ -2,14 +2,15 @@
 :root{--sky:#a9d8ee;--road:#555d66;--line:#e9edf0;--grass:#79a85a;--crash:#00693c}
 
 .room{
-  min-height:100vh;display:grid;grid-template-columns:minmax(0,680px) minmax(0,400px);
+  min-height:var(--vh);display:grid;grid-template-columns:minmax(0,680px) minmax(0,400px);
   gap:48px;justify-content:center;align-items:center;padding:32px;
   background:linear-gradient(var(--sky) 0 62%,#5f9fbd 62% 70%,var(--grass) 70%);
 }
 
 /* 도로 */
 .road{border:solid #fff;border-width:6px 0;background:var(--road);min-width:0}
-.units{list-style:none;padding:0;--h:clamp(34px,calc((100vh - 120px)/var(--slots,8)),68px)}
+.brand{background:#00693c;color:#fff;border-bottom:4px solid #fff;font:700 18px/30px Galmuri11,"Malgun Gothic",sans-serif;text-align:center}
+.units{list-style:none;padding:0;--h:clamp(34px,calc((var(--vh) - 154px)/var(--slots,8)),68px)}
 .lane,.slot{position:relative;height:var(--h);border-top:3px dashed #ffffff8c}
 .units>:first-child{border-top:0}
 .slot.hint{display:grid;place-items:center;color:#fff;padding:0 12px;text-align:center}
@@ -46,7 +47,7 @@
 /* 진행 중: 전광판이 위로, 도로는 화면 폭 전체로 */
 [data-phase=play] .room,[data-phase=final] .room{grid-template-columns:minmax(0,1180px);gap:0;align-content:center}
 [data-phase=play] .side,[data-phase=final] .side{order:-1}
-[data-phase=play] .units,[data-phase=final] .units{--h:clamp(30px,calc((100vh - 300px)/var(--slots,8)),64px)}
+[data-phase=play] .units,[data-phase=final] .units{--h:clamp(25px,calc((var(--vh) - 336px)/var(--slots,8)),64px)}
 [data-phase=play] .road,[data-phase=final] .road{background:
   linear-gradient(90deg,#0000 calc(100% - 34px),#f4c430 0) ,
   linear-gradient(90deg,#0000 calc(100% - 40px),#fff 0),var(--road)}
@@ -67,13 +68,15 @@
   .room{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px;align-content:start}
   .side{order:-1}
   .units{--h:48px}
+  .brand{font-size:14px;line-height:24px}
   [data-phase=play] .room,[data-phase=final] .room{align-content:start;padding:12px 0}
-  [data-phase=play] .units,[data-phase=final] .units{--h:clamp(26px,calc((100vh - 230px)/var(--slots,8)),48px)}
+  [data-phase=play] .units,[data-phase=final] .units{--h:clamp(23px,calc((var(--vh) - 294px)/var(--slots,8)),48px)}
   .monitor{width:calc(100% - 24px);padding-bottom:20px}
   .monitor::before,.monitor::after{height:20px}
   .screen{padding:10px 12px}
   .screen h2{font-size:24px;margin:8px 0 2px}
   .line{font-size:15px;line-height:24px;min-height:48px}
+  .count{padding-right:118px;min-height:44px;line-height:22px}
   .skip{top:14px;right:14px;padding:6px 10px}
   .free{font-size:13px;left:8px}
 }

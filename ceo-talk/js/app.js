@@ -15,7 +15,12 @@
     '일단 웃었습니다.', '급히 엑셀을 켰습니다.', '"네네"라고 두 번 답했습니다.', '허리를 곧게 폈습니다.',
     '메신저 창을 내렸습니다.', '물을 마시는 척합니다.', '전화 온 척합니다.', '모니터만 봅니다.'
   ];
-  const DECOYS = ['...아니에요, 일 보세요.', '...셔츠 멋지네요.', '...아, 착각했네요.', '...수고가 많아요.'];
+  const REGRETS = {
+    1: ['아니다.', '아, 잠깐만요.', '음... 아니에요.'],
+    2: ['어, 잠깐. 거기 서 봐요.', '아니다, 돌아가요.', '아, 아니에요. 앉아요.'],
+    3: ['...아니다. 일 보세요.', '아, 이름을 착각했네.', '...그냥 얼굴 보려고요.'],
+    4: ['아, 이분이 아니네.', '얘기해 보니 아니네요.', '물 한 잔 주려고 불렀어요.']
+  };
 
   /* 도트 인물: 머리 모양과 옷 색을 섞어 서로 다르게 보이게 한다 */
   const HAIRS = [
@@ -50,6 +55,7 @@
     const { calm, unitOf, say } = ui;
     const tour = buildTour(names, result);
     const talks = shuffle(TALKS);
+    const regrets = Object.fromEntries(Object.entries(REGRETS).map(([k, v]) => [k, shuffle(v)]));
     const reactions = shuffle(REACTIONS);
     const office = document.getElementById('office');
     const door = document.getElementById('door');
@@ -122,6 +128,8 @@
         unitOf(name).classList.add('tense');
       }, null, t);
       tl.call(() => {
+        ui.tick();
+        ui.heart(Math.round(66 + (i / names.length) * 30));
         met++;
         count();
         speak(talks[i % talks.length]);
@@ -133,6 +141,7 @@
 
     /* 돌아가는 척하다가 멈춘다 */
     tl.call(() => {
+      ui.heart(62);
       walk(atDoor(), 1.2);
       const missed = names.length - tour.visits.length;
       say('대표님이 돌아갑니다', missed ? `${missed}명은 말을 못 들었습니다. 다행일까요?` : '끝난 걸까요?');
@@ -140,20 +149,11 @@
     t += 2.3;
     tl.call(() => {
       document.body.dataset.phase = 'final';
+      ui.hit(false);
+      ui.heart(104);
       speak('아, 맞다.');
       say('대표님이 멈췄습니다', '아무도 눈을 마주치지 않습니다.');
       names.forEach((name) => unitOf(name).classList.add('tense'));
-    }, null, t);
-    t += 2;
-    tl.call(() => {
-      speak(`${tour.decoy} 님.`);
-      unitOf(tour.decoy).classList.add('look');
-    }, null, t);
-    t += 1.8;
-    tl.call(() => {
-      speak(shuffle(DECOYS)[0]);
-      unitOf(tour.decoy).classList.remove('look');
-      say(null, '그런데 아직 안 들어가십니다.');
     }, null, t);
     t += 2;
     tl.call(() => {
@@ -162,28 +162,100 @@
     }, null, t);
     t += 1.9;
 
-    tl.call(() => {
-      const called = tour.calls.map((name) => `${name} 님`).join(', ');
-      speak(`${called}, 잠깐 면담 좀 할까요?`);
-      say('면담 호출', `${tour.calls.join(', ')}, 대표실로 들어갑니다.`);
-      door.classList.add('open');
-      names.forEach((name) => {
-        const seat = unitOf(name);
-        seat.classList.remove('tense');
-        seat.classList.add(tour.calls.includes(name) ? 'called' : 'safe');
+    /* 부른 사람의 이동. part 0 은 자리, 1 은 문 앞 */
+    const person = (name) => unitOf(name).querySelector('.person');
+    const move = (name, part, duration) => {
+      const who = person(name);
+      const from = box(who);
+      const d = box(door);
+      const x = part * (d.x + d.w / 2 - (from.x - gsap.getProperty(who, 'x')) - from.w / 2);
+      const y = part * (d.y + d.h - (from.y - gsap.getProperty(who, 'y')) - from.h + 14);
+      moves.push(gsap.to(who, { x, y, duration, ease: 'sine.inOut', overwrite: true }));
+    };
+    const inside = (name, on) => {
+      gsap.set([ceo, person(name)], { autoAlpha: on ? 0 : 1 });
+      door.classList.toggle('open', !on);
+    };
+
+    let turn = 0;
+    tour.rounds.forEach((chain, round) => {
+      if (round) {
+        tl.call(() => {
+          inside(tour.rounds[round - 1].at(-1).name, false);
+          gsap.set(person(tour.rounds[round - 1].at(-1).name), { autoAlpha: 0 });
+          gsap.set(ceo, atDoor());
+          ui.heart(110);
+          speak('한 명 더.');
+          say('대표님이 다시 나왔습니다', '아직 안 끝났습니다.');
+        }, null, t);
+        t += 2;
+      }
+      chain.forEach(({ name, stage }, k) => {
+        const n = turn++;
+        const rate = Math.min(150, 112 + n * 10);
+        /* 마음을 바꾼다. 그 전까지는 진짜와 똑같이 보인다 */
+        const regret = () => {
+          tl.call(() => {
+            if (stage === 4) { inside(name, false); gsap.set(ceo, atDoor()); }
+            ui.hit(false);
+            ui.heart(92);
+            speak(regrets[stage][n % 3]);
+            say(`${name}, 돌아갑니다`, '살았습니다. 아직은요.');
+            unitOf(name).classList.remove('called', 'tense');
+            move(name, 0, 0.9);
+          }, null, t);
+          t += 1.5;
+          tl.call(() => {
+            unitOf(name).classList.remove('walking');
+            speak(shuffle(['그러면...', '누구였더라...', '그럼 말고...'])[0]);
+          }, null, t);
+          t += 1.3;
+        };
+
+        tl.call(() => {
+          ui.tick();
+          ui.heart(rate);
+          door.classList.add('open');
+          names.forEach((x) => unitOf(x).classList.toggle('called', x === name || unitOf(x).classList.contains('gone')));
+          unitOf(name).classList.add('walking');
+          speak(`${name} 님, 잠깐 면담 좀 할까요?`);
+          say(k ? `이번에는 ${name}` : `${name}, 불렸습니다`, '자리에서 일어납니다.');
+        }, null, t);
+        t += 1.7;
+        if (stage === 1) { regret(); return; }
+        tl.call(() => { move(name, 0.5, 0.9); say(null, '대표실로 걸어갑니다.'); }, null, t);
+        t += 1.2;
+        if (stage === 2) { regret(); return; }
+        tl.call(() => { move(name, 1, 0.8); ui.heart(rate + 14); say('문 앞입니다', `${name}, 아직 들어가지는 않았습니다.`); }, null, t);
+        t += 1.1;
+        tl.call(() => { ui.heart(0); speak('...'); }, null, t);
+        t += 1.2;
+        if (stage === 3) { regret(); return; }
+        tl.call(() => {
+          bubble.hidden = true;
+          inside(name, true);
+          ui.hit(false);
+          say('문이 닫혔습니다', '안에서 아무 소리도 안 들립니다.');
+        }, null, t);
+        tl.call(() => { ui.heart(54); say(null, '문고리를 다들 쳐다봅니다.'); }, null, t + 1.2);
+        t += 2.8;
+        if (stage === 4) { regret(); return; }
+        tl.call(() => {
+          ui.heart(0);
+          ui.hit(true);
+          unitOf(name).classList.remove('tense');
+          unitOf(name).classList.add('gone');
+          say('면담 확정', `${name}, 나오지 않습니다.`);
+          if (round < tour.rounds.length - 1) return;
+          result.safe.forEach((x) => {
+            unitOf(x).classList.remove('tense');
+            unitOf(x).classList.add('safe');
+          });
+        }, null, t);
+        t += 2.2;
       });
-    }, null, t);
-    t += 1.9;
-    tl.call(() => {
-      tour.calls.forEach((name, i) => {
-        unitOf(name).classList.add('walking');
-        const who = unitOf(name).querySelector('.person');
-        const from = box(who);
-        const d = box(door);
-        moves.push(gsap.to(who, { x: d.x + d.w / 2 - from.x - from.w / 2, y: d.y + d.h - from.y - from.h, duration: 1.5, delay: i * 0.35, ease: 'sine.inOut' }));
-      });
-    }, null, t);
-    tl.call(ui.done, null, t + 2.6 + tour.calls.length * 0.35);
+    });
+    tl.call(ui.done, null, t);
     return { kill: () => { tl.kill(); moves.forEach((m) => m.kill()); } };
   }
 

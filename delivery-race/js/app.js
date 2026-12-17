@@ -48,7 +48,7 @@
     };
 
     count();
-    say('여의도 출발 준비', '상차를 마쳤습니다. 꼴찌가 커피를 삽니다.');
+    say('아이티스정보통신 출발 준비', '상차를 마쳤습니다. 꼴찌가 커피를 삽니다.');
     const tl = gsap.timeline();
     gsap.set(names.map(truckOf), at(0));
     let t = 2.2;

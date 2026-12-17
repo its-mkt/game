@@ -25,7 +25,6 @@
 
   const SIDE = `
     <div class="order" id="setup">
-      <a class="back" href="../index.html">게임 고르기</a>
       <h1 id="gameTitle"></h1>
       <p class="lead" id="gameLead"></p>
       <form id="addForm" class="add">
@@ -78,6 +77,7 @@
           <tbody><tr><td>커피 (메뉴 자유)</td><td id="qty"></td><td>즉시</td></tr></tbody>
         </table>
         <p class="terms" id="terms"></p>
+        <p class="issuer">아이티스정보통신 커피 내기 담당</p>
         <div class="actions">
           <button type="button" class="start" id="againBtn">한 판 더</button>
           <button type="button" class="plain" id="editBtn">명단 바꾸기</button>
@@ -93,13 +93,53 @@
     return node;
   }
 
+  /* 어느 화면에서든 목록이나 다른 게임으로 갈 수 있다. 진행 중에 나가도 결과는 저장돼 있어 돌아오면 그대로 나온다 */
+  function buildBar(current) {
+    const bar = el('header', 'bar');
+    const home = el('a', 'bar-home', '게임 목록');
+    home.href = '../index.html';
+    const nav = el('nav');
+    nav.setAttribute('aria-label', '게임 바로 가기');
+    window.ITS_GAMES.forEach((g, i) => {
+      const a = el('a');
+      a.href = `../${g.id}/index.html`;
+      a.title = g.name;
+      if (g.id === current) a.setAttribute('aria-current', 'page');
+      a.append(el('b', '', String(i + 1)), el('span', '', g.name));
+      nav.append(a);
+    });
+
+    /* 좁은 화면: 햄버거를 누르면 같은 링크가 사이드바로 나온다 */
+    const burger = el('button', 'burger');
+    burger.type = 'button';
+    burger.setAttribute('aria-label', '메뉴 열기');
+    burger.setAttribute('aria-haspopup', 'dialog');
+    burger.append(el('i'));
+    const now = el('span', 'bar-now', window.ITS_GAMES.find((g) => g.id === current).name);
+    const menu = el('dialog', 'menu');
+    menu.setAttribute('aria-label', '게임 메뉴');
+    const close = el('button', 'menu-close', '닫기');
+    close.type = 'button';
+    const inner = el('div', 'menu-in');
+    inner.append(close, home.cloneNode(true), nav.cloneNode(true));
+    menu.append(inner);
+    burger.addEventListener('click', () => menu.showModal());
+    close.addEventListener('click', () => menu.close());
+    menu.addEventListener('click', (e) => { if (e.target === menu) menu.close(); }); // 바깥 어두운 곳
+    matchMedia('(min-width:861px)').addEventListener('change', () => menu.close());
+    addEventListener('pageshow', () => menu.close()); // 뒤로 가기로 돌아왔을 때
+
+    bar.append(burger, now, home, nav, thrill.button);
+    document.body.prepend(bar, menu);
+  }
+
   function init(game) {
+    buildBar(game.id);
     $('side').innerHTML = SIDE;
     const dialog = el('div', 'result');
     dialog.id = 'result';
     dialog.hidden = true;
     dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-labelledby', 'resultTitle');
     dialog.innerHTML = RESULT;
     document.body.append(dialog);

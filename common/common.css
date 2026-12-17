@@ -7,6 +7,7 @@
   --bezel:#dde3e6; --bezel-line:#9eacb6; --tape:#f4c430; --paper:#fff;
   --ok:#1fa85a; --warn:#f08a1d; --bad:#d4301f; --blue:#0b5fc2;
   --ink:#1b2631; --ink-soft:#4b5c6b;
+  --bar:44px; --vh:calc(100vh - var(--bar)); /* --vh: 헤더를 뺀 화면 높이 */
 }
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
@@ -20,7 +21,6 @@ h1,h2{font-family:Galmuri11,"Malgun Gothic",sans-serif;font-weight:700;line-heig
 
 /* 작업 지시서 */
 .order{background:var(--paper);padding:32px;border-top:12px solid var(--steel)}
-.back{display:inline-block;margin-bottom:14px;color:var(--ink-soft);text-underline-offset:4px}
 h1{font-size:36px}
 .lead{margin-top:10px;color:var(--ink-soft)}
 .add{margin-top:28px}
@@ -53,7 +53,8 @@ h1{font-size:36px}
 .skip{display:block;margin:16px auto 0;padding:10px 16px;background:var(--steel);color:#fff}
 
 /* 결과 */
-.result{position:fixed;inset:0;overflow:auto;background:var(--crash,var(--blue));z-index:10}
+body:has(.result:not([hidden])){overflow:hidden}
+.result{position:fixed;inset:var(--bar) 0 0;overflow:auto;background:var(--crash,var(--blue));z-index:10}
 .crash{position:absolute;inset:0;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:6vw max(6vw,24px);font-size:20px}
 .crash-face{font:700 120px/1 Galmuri11,monospace;margin-bottom:12px}
 .crash-main{font-size:30px;line-height:1.4}
@@ -69,6 +70,7 @@ table{width:100%;border-collapse:collapse}
 th,td{padding:10px;border:1px solid var(--bezel-line);font-weight:400;text-align:left}
 th{background:#e9eef1}
 .terms{margin-top:16px;color:var(--ink-soft)}
+.issuer{margin-top:16px;text-align:right;font:700 18px/1.4 Galmuri11,"Malgun Gothic",sans-serif}
 .actions{margin-top:24px}
 .plain{display:grid;place-items:center;width:100%;color:inherit;text-decoration:none;min-height:48px;margin-top:8px;background:#fff;border:2px solid var(--bezel-line)}
 .plain:hover{border-color:var(--steel)}
@@ -89,5 +91,44 @@ th{background:#e9eef1}
 
 /* 긴장감: 심장 박동에 맞춰 화면 가장자리가 붉어진다 */
 .pulse{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;box-shadow:inset 0 0 22vmin 3vmin #d8001c}
-.sound{position:fixed;right:12px;bottom:12px;z-index:20;padding:6px 12px;background:#000000b3;color:#fff;font-size:13px}
-.sound:hover{background:#000}
+
+/* 헤더: 게임 목록, 게임 바로 가기, 소리 */
+.bar{position:sticky;top:0;z-index:12;display:flex;align-items:stretch;height:var(--bar);background:var(--steel-deep);color:#fff}
+.bar a,.sound{display:flex;align-items:center;gap:6px;padding:0 14px;color:inherit;text-decoration:none;white-space:nowrap;background:none}
+.bar :is(a,button):hover{background:#33414f}
+.bar :focus-visible{outline-color:var(--tape);outline-offset:-3px}
+.bar .bar-home{background:var(--tape);color:#1b1b1b}
+.bar .bar-home:hover{background:#ffd95c}
+.bar nav{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.bar nav b{font-weight:400;color:#a9bac7}
+.bar [aria-current]{box-shadow:inset 0 -4px var(--tape)}
+.bar [aria-current] b{color:var(--tape)}
+.burger,.bar-now{display:none}
+@media (max-width:860px){
+  .bar>a,.bar>nav{display:none}
+  .bar-now{display:block;flex:1;min-width:0;align-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .burger{display:grid;place-items:center;width:52px;background:none}
+  .burger i,.burger i::before,.burger i::after{display:block;width:22px;height:3px;background:#fff}
+  .burger i{position:relative}
+  .burger i::before,.burger i::after{content:"";position:absolute;left:0}
+  .burger i::before{top:-7px}
+  .burger i::after{top:7px}
+}
+
+/* 사이드바 */
+.menu{width:min(280px,82vw);height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--steel-deep);color:#fff}
+.menu[open]{animation:menu-in .2s ease-out}
+.menu::backdrop{background:#000000a6}
+.menu-in{display:flex;flex-direction:column;min-height:100%}
+.menu nav{display:flex;flex-direction:column}
+.menu a,.menu-close{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 18px;color:inherit;text-decoration:none;background:none}
+.menu-close{align-self:flex-end;min-height:var(--bar)}
+.menu :is(a,button):hover{background:#33414f}
+.menu :focus-visible{outline-color:var(--tape);outline-offset:-3px}
+.menu .bar-home{background:var(--tape);color:#1b1b1b}
+.menu .bar-home:focus-visible{outline-color:#1b1b1b}
+.menu nav b{font-weight:400;color:#a9bac7}
+.menu [aria-current]{box-shadow:inset 5px 0 var(--tape);background:#33414f}
+.menu [aria-current] b{color:var(--tape)}
+@keyframes menu-in{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.menu[open]{animation:none}}
