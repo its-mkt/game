@@ -71,3 +71,9 @@
   .monitor{position:relative}
   .skip{position:absolute;top:14px;right:14px;margin:0;padding:8px 10px}
 }
+
+/* 퇴근 후보와 결승 암전 */
+.maybe .face{background:#fff0a3}
+.maybe .leds i{background:var(--warn)}
+[data-event=dark] .room{--wall:#050303;--floor:#050303}
+[data-event=dark] .rack{filter:brightness(.12)}

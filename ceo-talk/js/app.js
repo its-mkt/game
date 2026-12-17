@@ -104,7 +104,7 @@
     };
 
     let met = 0;
-    const count = () => ui.count(`말 건 사람 ${met} / ${names.length}명`);
+    const count = () => ui.count(`대표님이 말 건 사람 ${met}명`);
     count();
     say('대표실 문이 열렸습니다', '다들 갑자기 바빠졌습니다.');
     door.classList.add('open');
@@ -134,7 +134,8 @@
     /* 돌아가는 척하다가 멈춘다 */
     tl.call(() => {
       walk(atDoor(), 1.2);
-      say('대표님이 돌아갑니다', '끝난 걸까요?');
+      const missed = names.length - tour.visits.length;
+      say('대표님이 돌아갑니다', missed ? `${missed}명은 말을 못 들었습니다. 다행일까요?` : '끝난 걸까요?');
     }, null, t);
     t += 2.3;
     tl.call(() => {
@@ -189,7 +190,7 @@
   init({
     id: 'ceo-talk',
     title: '대표님 면담',
-    lead: '대표님이 자리를 돌며 한마디씩 건넵니다. 마지막에 면담으로 불려 간 사람이 오늘 커피를 삽니다.',
+    lead: '대표님이 자리를 돌며 몇 명에게 말을 겁니다. 말을 안 걸었다고 안심할 수는 없습니다. 마지막에 면담으로 불려 간 사람이 오늘 커피를 삽니다.',
     startLabel: '대표님 출근',
     emptyHint: '이름을 추가하면 자리에 앉습니다',
     crash: { face: '똑똑', main: '면담 주제는 커피였습니다.', cause: '면담 결과: 오늘 커피 담당으로 선정', who: '면담자:' },

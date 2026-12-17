@@ -3,6 +3,7 @@
   'use strict';
   const { init, el } = window.ItsShell;
   const { buildRace } = window.RaceGame;
+  const { shuffle } = window.ItsDraw;
 
   const EVENTS = {
     jam: { title: '강변북로 정체', line: (who) => `${who}, 앞차가 움직이지 않습니다.` },
@@ -35,9 +36,10 @@
     /* p: 0 = 출발선, 1 = 도착. left 와 자기 폭 비율을 함께 옮겨 화면 폭이 바뀌어도 맞는다 */
     const at = (p) => ({ left: `${p * 100}%`, xPercent: -p * 100 });
     let arrived = 0;
-    const count = () => ui.count(arrived ? `도착 ${arrived}대, 남은 차량 ${names.length - arrived}대` : `납품 차량 ${names.length}대`);
+    const count = () => ui.count(arrived ? `도착 ${arrived}대, 남은 차량 ${names.length - arrived}대${ui.odds(result.payers.length, names.length - arrived)}` : `납품 차량 ${names.length}대`);
     const arrive = (name) => {
       arrived++;
+      ui.tick();
       count();
       const lane = unitOf(name);
       lane.classList.add('done');
@@ -65,6 +67,7 @@
       const lanes = ev.hit.map(unitOf);
       const cls = ev.fast ? 'fast' : 'slow';
       tl.call(() => {
+        ui.heart(60 + ev.lap * 6);
         lanes.forEach((l) => l.classList.add(cls));
         say(EVENTS[ev.type].title, EVENTS[ev.type].line(who(ev.hit)));
       }, null, from + 0.05);
@@ -82,25 +85,58 @@
     const hold = 1.2 + Math.max(0, race.early.length - 1) * gap + 1.4;
     race.finalists.forEach((name) => tl.to(truckOf(name), { ...at(0.9), duration: hold, ease: 'power1.out' }, t));
     t += hold;
+    const finalists = race.finalists;
+    const size = finalists.length;
     tl.call(() => {
       document.body.dataset.phase = 'final';
-      say('주차 자리 하나', `남은 ${race.finalists.length}대가 동시에 깜빡이를 켰습니다.`);
+      ui.hit(true);
+      ui.heart(118);
+      say('주차 자리 하나', `남은 ${size}대가 동시에 깜빡이를 켰습니다.`);
     }, null, t);
-    /* 서로 번갈아 조금씩 앞선다 */
-    const size = race.finalists.length;
-    race.finalists.forEach((name, i) => {
-      for (let k = 0; k < 4; k++) {
-        const lead = k % size === i % size ? 0.955 : 0.925;
-        tl.to(truckOf(name), { ...at(lead + k * 0.004), duration: 0.85, ease: 'sine.inOut' }, t + 0.5 + k * 0.85);
-      }
-    });
-    t += 4.3;
-    tl.to(truckOf(race.survivor), { ...at(1), duration: 0.35, ease: 'power3.in' }, t);
+    t += 1.8;
+    /* 엎치락뒤치락: 앞서는 차는 매번 무작위로 바뀌고, 앞선 차가 시동을 꺼뜨리기도 한다 */
+    const rounds = 5;
+    let last = null;
+    for (let k = 0; k < rounds; k++) {
+      const leader = shuffle(finalists.filter((n) => n !== last))[0];
+      last = leader;
+      const base = 0.905 + k * 0.013;
+      finalists.forEach((name) => {
+        tl.to(truckOf(name), { ...at(name === leader ? base + 0.03 : base), duration: 0.8, ease: 'sine.inOut' }, t);
+      });
+      tl.call(() => {
+        ui.tick();
+        if (k === 3) {
+          ui.heart(142);
+          say('시동이 꺼졌습니다', `앞서던 ${leader} 차량이 멈칫합니다.`);
+        } else say(`${leader} 앞섭니다`, '주차 자리까지 몇 미터 안 남았습니다.');
+      }, null, t + 0.5);
+      t += 1.35;
+    }
+    /* 사진 판정: 모두 같은 자리에서 멈춘다 */
+    finalists.forEach((name) => tl.to(truckOf(name), { ...at(0.975), duration: 0.5, ease: 'power3.in' }, t));
+    t += 0.5;
     tl.call(() => {
-      arrive(race.survivor);
-      result.payers.forEach((name) => unitOf(name).classList.add('slow'));
+      ui.heart(0);
+      ui.hit(true);
       delete document.body.dataset.run;
-    }, null, t + 0.35);
+      document.body.dataset.event = 'photo';
+      say('사진 판정', '동시에 들어왔습니다. 판독 중입니다.');
+    }, null, t);
+    tl.call(() => ui.heart(58), null, t + 0.9);
+    t += 3.2;
+    tl.call(() => {
+      ui.heart(0);
+      say('판독 완료', '단 한 뼘 차이였습니다.');
+    }, null, t);
+    t += 1.4;
+    tl.to(truckOf(race.survivor), { ...at(1), duration: 0.2, ease: 'power3.in' }, t);
+    tl.call(() => {
+      delete document.body.dataset.event;
+      arrive(race.survivor);
+      ui.hit(true);
+      result.payers.forEach((name) => unitOf(name).classList.add('slow'));
+    }, null, t + 0.2);
     tl.call(ui.done, null, t + 2.4);
     if (calm) tl.timeScale(1.2);
     /* 중간에 건너뛰어도 바퀴가 멈추도록 */
