@@ -1,0 +1,99 @@
+/* 랜섬웨어 해체: 어두운 보라색 서버실, 붉은 시한 숫자, 색색의 케이블 */
+:root{--night:#1c1033;--night-2:#2a1a4a;--alarm:#ff3b5c;--metal:#b9b3c9;--metal-d:#857d9b;--crash:#8a0f2a}
+body{background:var(--night)}
+.room{min-height:100vh;display:grid;grid-template-columns:minmax(0,700px) minmax(0,400px);gap:40px;justify-content:center;align-items:center;padding:32px}
+.board{min-width:0}
+.bomb,.cables{display:none}
+.units{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+
+/* 대응팀 명찰 */
+.agent,.slot{min-width:0;min-height:104px}
+.agent{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:8px;background:var(--metal);border-bottom:8px solid var(--metal-d);padding:8px;text-align:center}
+.badge{font:700 20px/1.3 Galmuri11,"Malgun Gothic",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.controls{display:flex;justify-content:center;gap:6px}
+.controls button{height:34px;padding:0 9px;line-height:1;background:#fff}
+.controls button:hover{background:var(--tape)}
+.controls button[aria-pressed=false]{background:var(--night);color:#fff}
+.off{background:#5d5572;border-color:#463f5a}
+.slot{border:3px dashed #5d4b8a}
+.slot.hint{display:grid;place-items:center;padding:8px;text-align:center;color:#e9e2ff}
+
+/* 협박 화면: 남은 시간과 확인 막대 */
+[data-phase=play] .bomb{display:block;background:#0c0518;border:8px solid var(--metal-d);padding:14px 20px 18px;text-align:center}
+.digits{font:700 92px/1 Galmuri11,monospace;color:var(--alarm)}
+.track{height:18px;margin-top:12px;background:#3a1426}
+.track b{display:block;width:0;height:100%;background:var(--alarm)}
+.hurry .digits{animation:alarm .5s steps(2,jump-none) infinite}
+@keyframes alarm{from{color:var(--alarm)}to{color:#fff}}
+
+/* 서버 뒷면과 케이블 */
+[data-phase=play] .cables{display:grid;grid-template-columns:repeat(var(--n),minmax(0,110px));justify-content:center;gap:0 6px;background:linear-gradient(var(--metal) 84px,var(--metal-d) 84px 92px,var(--night-2) 92px);overflow:hidden}
+.cable{position:relative;min-width:0;height:250px;padding:0;background:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.ready .cable:not(:disabled){cursor:grab}
+.cable.held{cursor:grabbing}
+.cable:disabled{cursor:default}
+.jack{position:absolute;left:50%;top:40px;translate:-50% 0;width:36px;height:32px;background:#16111f;border:4px solid #5d5572}
+.who{position:absolute;left:0;right:0;top:8px;font:700 16px/24px Galmuri11,"Malgun Gothic",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plug{position:absolute;left:50%;top:48px;margin-left:-13px;width:26px;height:330px}
+.head{position:absolute;inset:0 0 auto;height:44px;background:var(--c);border-bottom:8px solid #0005}
+.cord{position:absolute;left:8px;top:44px;width:10px;bottom:0;background:var(--c)}
+.ready .cable:not(:disabled):hover .head,.held .head{outline:4px solid #fff}
+.testing{background:#ffd23f55}
+.testing .jack{border-color:#ffb300;box-shadow:0 0 16px 4px #ffb300}
+.cable.safe .who{background:#14803f;color:#fff}
+.cable.safe .jack{border-color:#3ddc97}
+.cable.trap{background:var(--alarm)}
+.cable.trap .who{background:#fff;color:#8a0f2a}
+.cable.trap .jack{border-color:#fff}
+
+/* 진행 중 */
+[data-phase=play] .room{grid-template-columns:minmax(0,1040px);gap:14px;align-content:center;padding:20px}
+[data-phase=play] .side{order:-1}
+[data-phase=play] :is(.controls,.slot){display:none}
+[data-phase=play] .units{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:14px}
+[data-phase=play] .agent{min-height:0;border-bottom-width:5px;padding:4px}
+[data-phase=play] .badge{font-size:15px}
+.agent.now{background:var(--tape);outline:4px solid #fff}
+.agent.safe{background:#9ed6b3;border-color:#14803f}
+.agent.trap{background:var(--alarm);border-color:#fff}
+.monitor{position:relative}
+.screen{min-height:0;background:var(--night-2);border:0;padding:12px 22px 14px}
+.count{color:#cdbdf5}
+.screen h2{font-size:36px;margin:2px 0 4px}
+.line{font-size:20px;line-height:30px;min-height:30px}
+.skip,.auto{position:absolute;top:16px;margin:0;padding:10px 14px;background:#5d4b8a;color:#fff}
+.skip{right:16px}
+.auto{right:158px;background:var(--tape);color:#1b1b1b}
+
+/* 함정: 화면 전체에 자물쇠가 들어찬다 */
+[data-event=locked]{background:#8a0f2a}
+[data-event=locked]::before{content:"";position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff3b5c' d='M5 3h6v1H5zM4 4h2v3H4zM10 4h2v3h-2zM3 7h10v6H3z'/%3E%3Cpath fill='%238a0f2a' d='M7 9h2v2H7z'/%3E%3C/svg%3E") 0 0/96px 96px;animation:lock .9s steps(8)}
+[data-event=locked] .room{position:relative}
+[data-event=locked] .screen{background:#0c0518}
+[data-event=locked] .digits{color:#fff}
+@keyframes lock{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+
+@media (max-width:860px){
+  .room{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px;align-content:start}
+  .side{order:-1}
+  .units{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-phase=play] .room{grid-template-columns:minmax(0,1fr);padding:8px 8px 52px;gap:8px;align-content:start}
+  [data-phase=play] .bomb{padding:8px 12px 10px;border-width:5px}
+  .digits{font-size:48px}
+  .track{height:12px;margin-top:6px}
+  .cable{height:210px}
+  [data-phase=play] .cables.many{grid-template-columns:repeat(var(--half),minmax(0,1fr));background:repeating-linear-gradient(var(--metal) 0 70px,var(--metal-d) 70px 76px,var(--night-2) 76px 136px)}
+  .many .cable{height:136px;overflow:hidden}
+  .many .jack{top:30px;width:32px}
+  .many .plug{top:38px}
+  .who{font-size:13px;top:4px;line-height:22px}
+  [data-phase=play] .units{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
+  [data-phase=play] .agent{padding:2px 3px;border-bottom-width:4px}
+  [data-phase=play] .badge{font-size:13px}
+  .screen{padding:10px 12px 52px}
+  .screen h2{font-size:22px;margin:2px 0}
+  .line{font-size:15px;line-height:22px;min-height:44px}
+  .skip,.auto{top:auto;bottom:10px;padding:8px 12px}
+  .skip{right:12px}
+  .auto{right:auto;left:12px}
+}

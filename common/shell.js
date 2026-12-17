@@ -5,12 +5,16 @@
  *   id, title, lead, startLabel, emptyHint,
  *   crash: { face, main, cause, who },      결과 직전 전체 화면 문구
  *   makeUnit(name) → <li>,                  [data-controls] 안에 참가·삭제 버튼이 들어간다
+ *   live: { start(names, 물주 수), settle(round) → 물주 이름들 },
+ *     직접 고른 것이 결과가 되는 게임만 쓴다. play 는 result 대신 round 를 받아 바꾸고 ui.save() 로 저장한다.
+ *     건너뛰기·새로고침은 settle 이 마무리한다
  *   play(names, result, ui) → gsap 타임라인 (또는 kill() 이 있는 객체). 끝나면 ui.done() 을 부른다
  * })
  */
 (function () {
   'use strict';
   const { MAX_PLAYERS, draw } = window.ItsDraw;
+  const thrill = window.ItsThrill;
   const $ = (id) => document.getElementById(id);
   const KEY = 'its-game';
   const MIN_SLOTS = 8;
@@ -191,6 +195,16 @@
     const ui = {
       calm,
       unitOf,
+      /* 심장 박동·충격·똑딱 (common/thrill.js) */
+      heart: thrill.heart,
+      hit: thrill.hit,
+      tick: thrill.tick,
+      ring: thrill.ring,
+      pop: thrill.pop,
+      /* live 게임이 진행 상황을 바꿀 때마다 부른다 */
+      save,
+      /* 지금 남은 사람이 걸릴 확률. 실제 확률 그대로다 */
+      odds: (payers, left) => (left > payers ? `, 걸릴 확률 ${Math.round((payers / left) * 100)}%` : ''),
       count: (text) => { $('count').textContent = text; },
       say: (title, line) => {
         if (title != null) $('headline').textContent = title;
@@ -200,14 +214,16 @@
     };
 
     function start() {
+      thrill.unlock();
       const names = present();
-      const result = draw(names, Math.min(state.payers, 3, names.length - 1));
+      const payerCount = Math.min(state.payers, 3, names.length - 1);
+      const result = game.live ? game.live.start(names, payerCount) : draw(names, payerCount);
       const now = new Date();
       const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((v) => String(v).padStart(2, '0')).join('');
       state.games = state.day === day ? state.games + 1 : 1;
       state.day = day;
       /* 시작하자마자 저장한다. 새로고침해도 같은 결과가 나온다. */
-      state.pending[game.id] = { payers: result.payers, total: names.length, no: `커피-${day}-${String(state.games).padStart(2, '0')}`, game: state.games };
+      state.pending[game.id] = { payers: result.payers, round: game.live ? result : undefined, total: names.length, no: `커피-${day}-${String(state.games).padStart(2, '0')}`, game: state.games };
       save();
       document.body.dataset.phase = 'play';
       $('result').hidden = true;
@@ -221,8 +237,11 @@
 
     function reveal(withCrash) {
       if (tl) { tl.kill(); tl = null; }
+      thrill.stop();
+      if (withCrash) thrill.hit(true);
       delete document.body.dataset.event;
       const r = state.pending[game.id];
+      if (game.live) { r.payers = game.live.settle(r.round); save(); }
       const who = r.payers.join(', ');
       $('crashName').textContent = who;
       $('quoteNo').textContent = `${r.no} (오늘 ${r.game}번째 판)`;

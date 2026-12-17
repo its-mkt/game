@@ -1,13 +1,13 @@
 # its-game
 
-커피 내기용 사내 웹게임 모음. 모두 조작 없이 운으로만 정해진다. (HTML 시안, 확정 후 React 전환 예정)
+커피 내기용 사내 웹게임 모음. 모두 실력과 상관없이 운으로만 정해진다. (HTML 시안, 확정 후 React 전환 예정)
 
 | 번호 | 폴더 | 게임 |
 |---|---|---|
 | 1 | `server-survival` | 서버실 생존기 |
 | 2 | `delivery-race` | 납품 레이스 |
-| 3 | `cable-ladder` | 랜선 사다리 |
-| 4 | `approval` | 결재 올립니다 (직접 눌러 진행, 순서는 결과와 무관) |
+| 3 | `phone-relay` | 전화 돌리기 |
+| 4 | `ransomware` | 랜섬웨어 해체 (직접 뽑음, 숨겨 둔 함정 케이블을 뽑은 사람이 물주) |
 | 5 | `ceo-talk` | 대표님 면담 |
 
 - 실행: `start-local.cmd` (http://localhost:8000/) 또는 `index.html` 더블클릭
@@ -17,6 +17,7 @@
 
 - `index.html`, `games.js`: 게임 선택 화면과 목록
 - `common/draw.js`: 추첨 (`crypto.getRandomValues`, DOM 없음)
+- `common/thrill.js`: 심장 박동, 충격, 효과음 (결과에 관여하지 않음)
 - `common/shell.js`, `common/common.css`: 명단, 물주 수, 중계 화면, 견적서 결과
 - `<게임>/js/game.js`: 결과에 맞춘 진행 순서 (DOM 없음), `<게임>/js/app.js`: 연출
 
@@ -28,6 +29,6 @@
 
 ## 지킬 것
 
-- 결과는 시작할 때 `draw()` 로 정하고, 연출이 결과를 바꾸거나 미리 알려 주지 않는다
+- 결과는 시작할 때 `draw()` 로 정하고, 연출이 결과를 바꾸거나 미리 알려 주지 않는다. 직접 고르는 게임(`live`)은 함정 자리를 시작할 때 정하고 바꾸지 않는다
 - 공개 주소로 나갈 수 있으니 직원 이름을 코드에 넣지 않는다. 명단은 각자 브라우저(localStorage)에만 저장된다
 - 글꼴 Galmuri 는 SIL OFL (`common/fonts/LICENSE.txt`)
