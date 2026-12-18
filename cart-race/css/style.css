@@ -1,4 +1,4 @@
-/* 납품 레이스: 맑은 날 강변도로. 중계 화면은 도로 전광판 */
+/* 구르마 레이스: 맑은 날 강변도로. 중계 화면은 도로 전광판 */
 :root{--sky:#a9d8ee;--road:#555d66;--line:#e9edf0;--grass:#79a85a;--crash:#00693c}
 
 .room{
@@ -21,7 +21,7 @@
 .controls button:hover{border-color:var(--steel)}
 .controls button[aria-pressed=false]{background:var(--steel);color:#fff;border-color:var(--steel)}
 
-/* 트럭: 짐칸에 이름이 적혀 있다 */
+/* 구르마: 직원이 뒤에 올라타고, 앞에 실은 서버 상자에 이름이 적혀 있다 */
 .truck{--c:#f4c430;position:absolute;left:0;bottom:calc(var(--h)*.1);height:calc(var(--h)*.74);max-width:min(46%,260px);padding:0 0 calc(var(--h)*.13) 4px}
 .lane:nth-child(5n+2) .truck{--c:#ff9d7a}
 .lane:nth-child(5n+3) .truck{--c:#a5e0b0}
@@ -29,10 +29,12 @@
 .lane:nth-child(5n+5) .truck{--c:#b9c9ff}
 .truck-body{display:flex;align-items:flex-end;height:100%;min-width:0}
 .cargo{height:100%;min-width:calc(var(--h)*1.1);display:block;padding:0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--c);border-bottom:4px solid #20272e;color:#1b1b1b;font:700 clamp(13px,calc(var(--h)*.36),24px)/calc(var(--h)*.56) Galmuri11,"Malgun Gothic",sans-serif}
-.cab{flex:none;position:relative;width:calc(var(--h)*.36);height:76%;margin-left:3px;background:#f7f9fa;border-bottom:4px solid #20272e;clip-path:polygon(0 0,62% 0,100% 46%,100% 100%,0 100%)}
-.cab::before{content:"";position:absolute;left:34%;right:12%;top:14%;height:36%;background:#2c4a5e}
-.wheel{position:absolute;bottom:0;width:calc(var(--h)*.24);height:calc(var(--h)*.24);border-radius:50%;background:conic-gradient(#8a949c 0 25%,#1a1f24 0 50%,#8a949c 0 75%,#1a1f24 0);border:3px solid #1a1f24}
-.wheel:nth-of-type(1){left:calc(var(--h)*.2)}
+.cab{flex:none;position:relative;width:calc(var(--h)*.5);height:118%;margin-right:2px;border-bottom:4px solid #20272e}
+.cab svg{display:block;height:100%;width:auto}
+.cab::before{content:"";position:absolute;left:-4px;bottom:0;width:4px;height:100%;background:#8a949c}
+.cargo{border:3px solid #20272e;border-bottom-width:4px;margin-bottom:0}
+.wheel{position:absolute;bottom:calc(var(--h)*.02);width:calc(var(--h)*.18);height:calc(var(--h)*.18);border-radius:50%;background:conic-gradient(#8a949c 0 25%,#1a1f24 0 50%,#8a949c 0 75%,#1a1f24 0);border:3px solid #1a1f24}
+.wheel:nth-of-type(1){left:calc(var(--h)*.12)}
 .wheel:nth-of-type(2){left:calc(var(--h)*.5)}
 .wheel:nth-of-type(3){right:calc(var(--h)*.06)}
 .off .truck{filter:grayscale(1);opacity:.45}

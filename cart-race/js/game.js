@@ -1,4 +1,4 @@
-/* 납품 레이스의 주행 계획. 추첨 결과(common/draw.js)를 받아 트럭별 위치를 만든다. DOM 을 쓰지 않는다. */
+/* 구르마 레이스의 주행 계획. 추첨 결과(common/draw.js)를 받아 구르마별 위치를 만든다. DOM 을 쓰지 않는다. */
 (function (root) {
   'use strict';
   const isNode = typeof module !== 'undefined' && module.exports;

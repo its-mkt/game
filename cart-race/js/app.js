@@ -1,4 +1,4 @@
-/* 납품 레이스 화면. 명단·결과 화면은 common/shell.js 가 맡는다. */
+/* 구르마 레이스 화면. 명단·결과 화면은 common/shell.js 가 맡는다. */
 (function () {
   'use strict';
   const { init, el } = window.ItsShell;
@@ -6,14 +6,17 @@
   const { shuffle } = window.ItsDraw;
 
   const EVENTS = {
-    jam: { title: '강변북로 정체', line: (who) => `${who}, 앞차가 움직이지 않습니다.` },
-    navi: { title: '내비게이션 오류', line: (who) => `${who}, 300m 앞에서 또 유턴입니다.` },
+    jam: { title: '엘리베이터 대기', line: (who) => `${who}, 엘리베이터가 층마다 섭니다.` },
+    navi: { title: '길을 잃음', line: (who) => `${who}, 지하 주차장을 한 바퀴 더 돕니다.` },
     parts: { title: '랙 레일 두고 옴', line: (who) => `${who}, 사무실에 전화하는 중입니다.` },
-    hipass: { title: '하이패스 통과', line: (who) => `${who}, 멈추지 않고 지나갑니다.` },
-    shortcut: { title: '지름길 발견', line: (who) => `${who}, 기사님만 아는 길로 갑니다.` },
-    green: { title: '초록불 연속', line: (who) => `${who}, 신호를 한 번도 안 걸립니다.` }
+    hipass: { title: '보안 게이트 통과', line: (who) => `${who}, 사원증을 찍고 그대로 지나갑니다.` },
+    shortcut: { title: '지름길 발견', line: (who) => `${who}, 화물 엘리베이터를 잡았습니다.` },
+    green: { title: '내리막길', line: (who) => `${who}, 구르마가 저절로 굴러갑니다.` }
   };
   const who = (list) => (list.length > 2 ? `${list[0]} 외 ${list.length - 1}대` : list.join(', '));
+
+  /* 구르마 뒤에 올라탄 직원 (도트) */
+  const RIDER = '<svg viewBox="0 0 12 20" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b2320" d="M3 0h6v2H3zM2 1h1v3H2z"/><path fill="#f0c39a" d="M3 2h6v5H3zM9 9h3v2H9z"/><path fill="#1b1b1b" d="M7 4h1v1H7z"/><path fill="#2e78b7" d="M3 7h6v7H3zM8 9h2v2H8z"/><path fill="#30343b" d="M3 14h2v6H3zM7 14h2v6H7z"/></svg>';
 
   function makeUnit(name) {
     const li = el('li', 'lane');
@@ -21,7 +24,9 @@
     free.setAttribute('aria-hidden', 'true');
     const truck = el('div', 'truck');
     const body = el('div', 'truck-body');
-    body.append(el('span', 'cargo', name), el('span', 'cab'));
+    const rider = el('span', 'cab');
+    rider.innerHTML = RIDER;
+    body.append(rider, el('span', 'cargo', name));
     truck.append(body, el('i', 'wheel'), el('i', 'wheel'), el('i', 'wheel'));
     const controls = el('div', 'controls');
     controls.dataset.controls = '';
@@ -36,7 +41,7 @@
     /* p: 0 = 출발선, 1 = 도착. left 와 자기 폭 비율을 함께 옮겨 화면 폭이 바뀌어도 맞는다 */
     const at = (p) => ({ left: `${p * 100}%`, xPercent: -p * 100 });
     let arrived = 0;
-    const count = () => ui.count(arrived ? `도착 ${arrived}대, 남은 차량 ${names.length - arrived}대${ui.odds(result.payers.length, names.length - arrived)}` : `납품 차량 ${names.length}대`);
+    const count = () => ui.count(arrived ? `도착 ${arrived}대, 남은 구르마 ${names.length - arrived}대${ui.odds(result.payers.length, names.length - arrived)}` : `납품 구르마 ${names.length}대`);
     const arrive = (name) => {
       arrived++;
       ui.tick();
@@ -48,7 +53,7 @@
     };
 
     count();
-    say('아이티스정보통신 출발 준비', '상차를 마쳤습니다. 꼴찌가 커피를 삽니다.');
+    say('아이티스정보통신 출발 준비', '서버를 구르마에 실었습니다. 꼴찌가 커피를 삽니다.');
     const tl = gsap.timeline();
     gsap.set(names.map(truckOf), at(0));
     let t = 2.2;
@@ -91,7 +96,7 @@
       document.body.dataset.phase = 'final';
       ui.hit(true);
       ui.heart(118);
-      say('주차 자리 하나', `남은 ${size}대가 동시에 깜빡이를 켰습니다.`);
+      say('고객사 문은 하나', `남은 ${size}대가 문 앞에서 엉켰습니다.`);
     }, null, t);
     t += 1.8;
     /* 엎치락뒤치락: 앞서는 차는 매번 무작위로 바뀌고, 앞선 차가 시동을 꺼뜨리기도 한다 */
@@ -108,8 +113,8 @@
         ui.tick();
         if (k === 3) {
           ui.heart(142);
-          say('시동이 꺼졌습니다', `앞서던 ${leader} 차량이 멈칫합니다.`);
-        } else say(`${leader} 앞섭니다`, '주차 자리까지 몇 미터 안 남았습니다.');
+          say('바퀴가 걸렸습니다', `앞서던 ${leader} 구르마가 멈칫합니다.`);
+        } else say(`${leader} 앞섭니다`, '고객사 문까지 몇 미터 안 남았습니다.');
       }, null, t + 0.5);
       t += 1.35;
     }
@@ -145,12 +150,12 @@
   }
 
   init({
-    id: 'delivery-race',
-    title: '납품 레이스',
-    lead: '여의도에서 고객사까지 달립니다. 가장 늦게 도착한 차량의 담당자가 오늘 커피를 삽니다.',
-    startLabel: '트럭 출발',
-    emptyHint: '이름을 추가하면 트럭이 배차됩니다',
-    crash: { face: 'P', main: '주차 자리가 없어 납품이 지연되었습니다.', cause: '지연 보상: 커피 전 품목', who: '배송 담당:' },
+    id: 'cart-race',
+    title: '구르마 레이스',
+    lead: '서버를 구르마에 싣고 고객사까지 직접 밀고 달립니다. 가장 늦게 도착한 사람이 오늘 커피를 삽니다.',
+    startLabel: '구르마 출발',
+    emptyHint: '이름을 추가하면 구르마가 배정됩니다',
+    crash: { face: '덜컹', main: '구르마 바퀴가 빠져 납품이 지연되었습니다.', cause: '지연 보상: 커피 전 품목', who: '배송 담당:' },
     makeUnit,
     play
   });

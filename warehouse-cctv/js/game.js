@@ -1,4 +1,4 @@
-/* 탕비실 CCTV 의 수사 순서. 추첨 결과(common/draw.js)를 받아 생김새와 단서를 만든다. DOM 을 쓰지 않는다. */
+/* 창고 CCTV 의 수사 순서. 추첨 결과(common/draw.js)를 받아 생김새와 단서를 만든다. DOM 을 쓰지 않는다. */
 (function (root) {
   'use strict';
   const isNode = typeof module !== 'undefined' && module.exports;
@@ -48,9 +48,28 @@
     const matching = names.filter((n) => !outAt.has(n) || outAt.get(n) === size - 1);
     const alibi = size > 2 && matching.length > 2 && randomInt(5) < 2 ? shuffle(matching)[0] : null;
 
+    /*
+     * 근태 확인: 연차·출장 등으로 자리에 없었다는 사람. 매 판 최소 1명(참가자의 20%, 올림)에서 최대 40%(내림) 사이.
+     * 기록이 맞아 풀려나는 사람은 어차피 단서로 풀려날 사람 중에서만 고르고,
+     * 기록이 틀린 사람은 누구나 될 수 있다. 그래서 주장했다는 것만으로는 힌트가 되지 않는다
+     */
+    const used = new Set(alibi ? [alibi] : []);
+    const absences = [];
+    const least = Math.max(1, Math.ceil(names.length * 0.2));
+    const most = Math.max(least, Math.floor(names.length * 0.4));
+    for (let k = least + randomInt(most - least + 1); k > 0; k--) {
+      const pool = rest.filter((n) => !used.has(n));
+      const ok = pool.length > 0 && randomInt(5) < 3;
+      const name = shuffle(ok ? pool : names.filter((n) => !used.has(n)))[0];
+      if (!name) break;
+      used.add(name);
+      absences.push({ name, ok, kind: randomInt(4) });
+    }
+    absences.filter((a) => a.ok).forEach((a) => clues.forEach((c) => { c.out = c.out.filter((n) => n !== a.name); }));
+
     return {
-      looks, clues, finalists, alibi,
-      passerby: randomInt(5) < 2, // 접시 앞에 멈췄다가 그냥 가는 사람
+      looks, clues, finalists, alibi, absences,
+      passerby: randomInt(5) < 2, // 워크스테이션 앞에 멈췄다가 그냥 가는 사람
       rounds: shuffle(result.payers).map((name, i) => ({ name, cuts: i ? Math.min(1, pickCuts()) : pickCuts() }))
     };
   }

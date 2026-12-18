@@ -1,4 +1,4 @@
-/* 탕비실 CCTV: 과자색 조사실, 초록빛 감시 화면, 키 재는 벽 앞의 용의자 */
+/* 창고 CCTV: 상자색 조사실, 초록빛 감시 화면, 키 재는 벽 앞의 용의자 */
 :root{--choco:#3a2118;--choco-d:#24130d;--biscuit:#e8c48d;--crash:#5a2c17}
 body{background:var(--choco)}
 .room{
@@ -16,7 +16,7 @@ body{background:var(--choco)}
 .thief{position:absolute;left:47%;bottom:0;width:26%;visibility:hidden}
 .thief svg{display:block;width:100%}
 .someone .thief{visibility:visible}
-.empty .cookie{display:none}
+.empty .item{display:none}
 /* 주사선 */
 .scan{position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 3px,#0a1f1438 3px 5px),#1f5a3a2e}
 .osd{position:absolute;font:700 15px/1.4 Galmuri11,"Malgun Gothic",sans-serif;background:#000000a6;padding:2px 8px}
