@@ -5,26 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>랜섬웨어 해체</title>
-<link rel="icon" href="thumb.svg">
-<link rel="stylesheet" href="../common/common.css">
-<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="/ransomware/thumb.svg">
 </head>
 <body data-phase="setup">
-<main class="room" id="room">
-  <section class="board" aria-label="감염된 서버">
-    <div class="bomb"><p class="digits" id="digits" role="timer" aria-live="off"></p><div class="track"><b id="bar"></b></div></div>
-    <div class="cables" id="cables"></div>
-    <p class="brand">아이티스정보통신 긴급 대응팀</p>
-    <ol class="units" id="units"></ol>
-  </section>
-  <section class="side" id="side"></section>
-</main>
-<script src="../common/gsap.min.js"></script>
-<script src="../common/draw.js"></script>
-<script src="../common/thrill.js"></script>
-<script src="../games.js"></script>
-<script src="../common/shell.js"></script>
-<script src="js/game.js"></script>
-<script src="js/app.js"></script>
+<div id="app"></div>
+<script type="module" src="/src/games/ransomware/main.tsx"></script>
 </body>
 </html>
