@@ -31,15 +31,75 @@
     return r < 18 ? 2 : 3;
   }
 
+  /*
+   * 반차: 대표님이 나오자마자 신청서를 내는 사람. 매 판 참가자의 30%(올림)에서 40%(내림) 사이가 낸다.
+   * 한 명만 냈으면 50% 확률로 반려된다. 두 명 이상 냈으면 승인과 반려가 적어도 한 명씩 나온다(두 명이면 한 명만 반려).
+   * 승인(퇴근)은 면담자가 아닌 사람 중에서만 고르고(적어도 한 명은 남긴다), 반려는 누구나 될 수 있다.
+   * 그래서 가방을 챙겼다는 것만으로는 힌트가 되지 않는다
+   */
+  /*
+   * 외근: 자리를 비우는 사람. 나가는 때는 판마다 다르다(대표님이 나오기 전, 순회 도중, 순회가 끝난 직후). 참가자의 20%(내림, 최소 1명)이고 많아도 2명.
+   * 대표님이 나오기 전에 나간 사람은 50% 확률로 면담 직전에 복귀한다. 복귀하는 사람은 누구나 될 수 있고(면담자일 수도 있다),
+   * 끝까지 안 돌아오는 사람은 면담자가 아닌 사람 중에서만 고른다. 면담자가 아닌 사람을 적어도 한 명은 남긴다
+   */
+  function pickOutings(names, result) {
+    const want = Math.min(2, Math.max(1, Math.floor(names.length * 0.2)));
+    const used = new Set();
+    const list = [];
+    for (let k = 0; k < want; k++) {
+      const early = randomInt(3) === 0;
+      const back = early && randomInt(2) === 0;
+      const pool = back ? names.filter((n) => !used.has(n)) : result.safe.filter((n) => !used.has(n));
+      const keep = result.safe.filter((n) => !used.has(n)).length;
+      if (!back && keep < 2) continue;
+      if (back && names.length - used.size < 3) continue;
+      const name = shuffle(pool)[0];
+      used.add(name);
+      list.push({ name, early, back });
+    }
+    return list;
+  }
+
+  function pickLeaves(names, result) {
+    const least = Math.ceil(names.length * 0.3);
+    const size = least + randomInt(Math.max(least, Math.floor(names.length * 0.4)) - least + 1);
+    const oks = Array.from({ length: size }, () => randomInt(2) === 0);
+    if (size > 1 && oks.every(Boolean)) oks[randomInt(size)] = false;
+    if (size > 1 && !oks.some(Boolean)) oks[randomInt(size)] = true;
+    const used = new Set();
+    const leaves = [];
+    oks.forEach((want) => {
+      const pool = result.safe.filter((n) => !used.has(n));
+      const ok = want && pool.length > 1;
+      const name = shuffle(ok ? pool : names.filter((n) => !used.has(n)))[0];
+      if (!name) return;
+      used.add(name);
+      leaves.push({ name, ok });
+    });
+    return leaves;
+  }
+
   /* 말 거는 사람과 부르는 순서는 무작위다. 중간까지만 보고는 누가 면담자인지 알 수 없다 */
   function buildTour(names, result) {
-    /* 절반(올림)에서 전원 사이. 몇 명에게 말을 걸지도 매번 다르다 */
-    const least = Math.ceil(names.length / 2);
-    const size = least + randomInt(names.length - least + 1);
+    const plan = pickOutings(names, result);
+    const away = plan.map((o) => o.name);
+    const back = plan.filter((o) => o.back).map((o) => o.name);
+    const here = names.filter((n) => !away.includes(n));
+    const leaves = pickLeaves(here, { ...result, safe: result.safe.filter((n) => !away.includes(n)) });
+    const stay = [...here, ...back].filter((n) => !leaves.some((x) => x.ok && x.name === n));
+    /* 자리에 있는 사람의 절반(올림)에서 전원 사이. 몇 명에게 말을 걸지도 매번 다르다 */
+    /* 반차로 퇴근한 사람은 대표님이 돌기 전에 이미 나갔으므로 말을 걸 수 없다 */
+    const seated = here.filter((n) => !leaves.some((l) => l.ok && l.name === n));
+    const least = Math.ceil(seated.length / 2);
+    const size = least + randomInt(seated.length - least + 1);
+    const visits = shuffle(seated).slice(0, size);
     return {
-      visits: shuffle(names).slice(0, size),
+      visits,
+      /* when: 0 은 대표님이 나오기 전, k 는 k번째로 말을 건 직후 */
+      outings: plan.map(({ name, early, back }) => ({ name, back, when: early ? 0 : 1 + randomInt(visits.length) })),
+      leaves,
       rounds: shuffle(result.payers).map((payer, i, all) =>
-        buildCalls(names.filter((n) => !all.slice(0, i).includes(n)), payer, i ? Math.min(1, pickFakes()) : pickFakes()))
+        buildCalls(stay.filter((n) => !all.slice(0, i).includes(n)), payer, i ? Math.min(1, pickFakes()) : pickFakes()))
     };
   }
 

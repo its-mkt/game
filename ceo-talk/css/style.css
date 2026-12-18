@@ -68,7 +68,6 @@ body{background:#23494d}
 .screen h2{font-size:36px;margin:2px 0 4px;color:#1f5f63}
 [data-phase=final] .screen h2{color:#b3261a}
 .line{font-size:20px;line-height:30px;min-height:30px}
-.skip{position:absolute;top:18px;right:18px;margin:0;background:#17353a}
 
 @media (max-width:860px){
   .room{grid-template-columns:minmax(0,1fr);gap:20px;padding:16px;align-content:start}
@@ -92,9 +91,10 @@ body{background:#23494d}
   .screen{padding:10px 12px;border-width:5px}
   .screen h2{font-size:24px;margin:6px 0 2px}
   .line{font-size:15px;line-height:22px;min-height:44px}
-  .skip{top:12px;right:12px;padding:6px 10px}
 }
 /* 고객 전화: 수화기를 든 채 흔들린다 */
 .onphone .person::before{content:"";position:absolute;left:2%;top:26%;width:16%;height:34%;background:#1b1b1b;border-radius:3px;z-index:2;animation:ringing .12s steps(2,jump-none) infinite}
 @keyframes ringing{to{translate:0 -2px}}
 @media (prefers-reduced-motion:reduce){.onphone .person::before{animation:none}}
+/* 반차 신청서를 든 직원 */
+.paper .person::before{content:"";position:absolute;right:-6%;top:40%;width:22%;height:30%;background:#fff;border:2px solid #1b1b1b;z-index:2}
