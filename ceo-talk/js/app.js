@@ -21,6 +21,8 @@
     3: ['...아니다. 일 보세요.', '아, 이름을 착각했네.', '...그냥 얼굴 보려고요.'],
     4: ['아, 이분이 아니네.', '얘기해 보니 아니네요.', '물 한 잔 주려고 불렀어요.']
   };
+  const HANG_UPS = ['통화 길어지겠네. 그럼...', '바쁘구나. 다음에 해요.', '고객 전화 먼저 받아요.'];
+  const WAITS = ['통화 중이네.', '고객 전화예요?', '...기다릴게요.'];
 
   /* 도트 인물: 머리 모양과 옷 색을 섞어 서로 다르게 보이게 한다 */
   const HAIRS = [
@@ -190,18 +192,18 @@
         }, null, t);
         t += 2;
       }
-      chain.forEach(({ name, stage }, k) => {
+      chain.forEach(({ name, stage, phone }, k) => {
         const n = turn++;
         const rate = Math.min(150, 112 + n * 10);
         /* 마음을 바꾼다. 그 전까지는 진짜와 똑같이 보인다 */
-        const regret = () => {
+        const regret = (line) => {
           tl.call(() => {
             if (stage === 4) { inside(name, false); gsap.set(ceo, atDoor()); }
             ui.hit(false);
             ui.heart(92);
-            speak(regrets[stage][n % 3]);
+            speak(line || regrets[stage][n % 3]);
             say(`${name}, 돌아갑니다`, '살았습니다. 아직은요.');
-            unitOf(name).classList.remove('called', 'tense');
+            unitOf(name).classList.remove('called', 'tense', 'onphone');
             move(name, 0, 0.9);
           }, null, t);
           t += 1.5;
@@ -222,6 +224,37 @@
           say(k ? `이번에는 ${name}` : `${name}, 불렸습니다`, '자리에서 일어납니다.');
         }, null, t);
         t += 1.7;
+        /* 고객 전화: 대표님이 부르지 못하고 기다린다. 끊기면 이어서 가고, 길어지면 포기한다 */
+        if (phone) {
+          tl.call(() => {
+            ui.ring();
+            ui.heart(0);
+            unitOf(name).classList.add('onphone');
+            say(`${name}의 전화가 울립니다`, '따르릉. 대표님이 멈췄습니다.');
+          }, null, t);
+          t += 1.6;
+          tl.call(() => {
+            ui.heart(72);
+            speak('...');
+            say(null, `${name}: "네, 아이티스정보통신입니다. 네, 고객님."`);
+          }, null, t);
+          t += 1.9;
+          tl.call(() => {
+            ui.heart(88);
+            speak(shuffle(WAITS)[0]);
+            say('대표님이 기다립니다', `${name}, 통화를 끊지 못합니다.`);
+          }, null, t);
+          t += 1.9;
+          if (stage === 1) { regret(shuffle(HANG_UPS)[0]); return; }
+          tl.call(() => {
+            unitOf(name).classList.remove('onphone');
+            ui.hit(false);
+            ui.heart(rate);
+            speak('끝났어요? 들어와요.');
+            say('통화가 끝났습니다', `${name}, 다시 일어납니다.`);
+          }, null, t);
+          t += 1.5;
+        }
         if (stage === 1) { regret(); return; }
         tl.call(() => { move(name, 0.5, 0.9); say(null, '대표실로 걸어갑니다.'); }, null, t);
         t += 1.2;
