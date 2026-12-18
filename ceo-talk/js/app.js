@@ -22,9 +22,9 @@
   const REGRETS = {
     1: ['아니다.', '아, 잠깐만요.', '음... 아니에요.'],
     2: ['어, 잠깐. 거기 서 봐요.', '아니다, 돌아가요.', '아, 아니에요. 앉아요.'],
-    3: ['...아니다. 일 보세요.', '아, 이름을 착각했네.', '...그냥 얼굴 보려고요.'],
-    4: ['아, 이분이 아니네.', '얘기해 보니 아니네요.', '물 한 잔 주려고 불렀어요.']
+    3: ['...아니다. 일 보세요.', '아, 이름을 착각했네.', '...그냥 얼굴 보려고요.']
   };
+  const DOOR_TALKS = ['잠깐, 그 견적 건 말인데요...', '들어가기 전에 하나만 물어볼게요.', '요즘 일은 할 만해요?', '온코어 견적은 어떻게 됐어요?'];
   const HANG_UPS = ['통화 길어지겠네. 그럼...', '바쁘구나. 다음에 해요.', '고객 전화 먼저 받아요.'];
   const WAITS = ['통화 중이네.', '고객 전화예요?', '...기다릴게요.'];
 
@@ -171,7 +171,7 @@
     tl.call(() => door.classList.remove('open'), null, open + 2.5);
     let t = open + 2.9;
 
-    /* 반차: 대표님이 나오자마자 신청서를 들고 간다. 대표님이 그 자리에서 결재한다. 승인되면 퇴근, 반려되면 자리로 돌아간다 */
+    /* 반차: 대표님이 나오자마자 신청서를 들고 간다. 대표님이 그 자리에서 결재한다. 승인이든 반려든 일단 자리로 돌아간다 */
     /* 사람이 많으면 한 명씩 보여 주는 속도를 올린다 */
     const pace = tour.leaves.length <= 2 ? 1 : tour.leaves.length <= 4 ? 0.75 : 0.55;
     tour.leaves.forEach(({ name, ok }) => {
@@ -193,12 +193,9 @@
         unitOf(name).classList.remove('tense', 'paper');
         if (ok) {
           ui.heart(70);
-          speak('결재했어요. 들어가 봐요.');
-          unitOf(name).querySelector('.free').textContent = '반차 퇴근';
-          unitOf(name).classList.add('safe');
-          /* 그대로 퇴근한다. 빈 책상과 표시만 남는다 */
-          moves.push(gsap.to(person(name), { y: '-=12', autoAlpha: 0, duration: calm ? 0.01 : 0.9, ease: 'power1.in', onComplete: () => unitOf(name).classList.remove('walking') }));
-          say('반차 승인', `${name}, 먼저 퇴근합니다. 면담에서 빠졌습니다.`);
+          speak('결재했어요. 시간 되면 들어가요.');
+          move(name, 0, 1.1 * pace);
+          say('반차 승인', `${name}, 오후에 퇴근합니다. 그때까지는 자리를 지킵니다.`);
         } else {
           ui.hit(true);
           ui.heart(100);
@@ -208,7 +205,7 @@
         }
       }, null, t);
       t += 2 * pace;
-      if (!ok) tl.call(() => unitOf(name).classList.remove('walking'), null, t);
+      tl.call(() => unitOf(name).classList.remove('walking'), null, t);
     });
 
     /* 모두에게 한마디씩 */
@@ -234,10 +231,41 @@
     tl.call(() => {
       ui.heart(62);
       walk(atDoor(), 1.2);
-      const missed = names.length - tour.outings.length - tour.visits.length - tour.leaves.filter((l) => l.ok).length;
+      const missed = names.length - tour.outings.length - tour.visits.length;
       say('대표님이 돌아갑니다', missed ? `${missed}명은 말을 못 들었습니다. 다행일까요?` : '끝난 걸까요?');
     }, null, t);
     t += 2.3;
+
+    /* 반차 퇴근: 승인된 사람이 이제야 나간다. 25% 확률로 대표님에게 붙잡힌다 */
+    tour.leaves.filter((l) => l.ok).forEach(({ name, caught }) => {
+      tl.call(() => {
+        ui.tick();
+        ui.heart(92);
+        unitOf(name).classList.add('tense');
+        speak('그럼 저 먼저 들어가 보겠습니다!', person(name));
+        say(`${name}, 반차 시간입니다`, '가방을 챙겨 일어납니다.');
+      }, null, t);
+      t += 1.9;
+      if (caught) {
+        tl.call(() => { ui.hit(true); ui.heart(118); speak('어, 잠깐만요.'); say('대표님이 붙잡았습니다', `${name}, 그 자리에 멈췄습니다.`); }, null, t);
+        t += 1.6;
+        tl.call(() => { speak('저 반차인데...', person(name)); say(null, `${name}: "저 반차인데..."`); }, null, t);
+        t += 1.7;
+        tl.call(() => { ui.heart(126); speak('잠깐이면 돼.'); say('반차가 미뤄졌습니다', `${name}, 가방을 다시 내려놓습니다.`); }, null, t);
+        t += 2;
+        return;
+      }
+      tl.call(() => {
+        ui.heart(72);
+        speak('네, 들어가 봐요.');
+        unitOf(name).classList.remove('tense');
+        unitOf(name).querySelector('.free').textContent = '반차 퇴근';
+        unitOf(name).classList.add('safe');
+        stepOut(name);
+        say('반차 퇴근', `${name}, 사무실을 나갑니다. 면담에서 빠졌습니다.`);
+      }, null, t);
+      t += 2.2;
+    });
 
     /* 외근 복귀: 하필 면담 직전에 돌아온다 */
     tour.outings.filter((o) => o.back).forEach(({ name }) => {
@@ -295,13 +323,12 @@
         }, null, t);
         t += 2;
       }
-      chain.forEach(({ name, stage, phone }, k) => {
+      chain.forEach(({ name, stage, phone, door: atDoorEvent }, k) => {
         const n = turn++;
         const rate = Math.min(150, 112 + n * 10);
         /* 마음을 바꾼다. 그 전까지는 진짜와 똑같이 보인다 */
         const regret = (line) => {
           tl.call(() => {
-            if (stage === 4) { inside(name, false); gsap.set(ceo, atDoor()); }
             ui.hit(false);
             ui.heart(92);
             speak(line || regrets[stage][n % 3]);
@@ -366,16 +393,34 @@
         t += 1.1;
         tl.call(() => { ui.heart(0); speak('...'); }, null, t);
         t += 1.2;
+        /* 문 앞에서 생기는 일. 진짜든 가짜든 같은 확률이라 힌트가 되지 않는다 */
+        if (atDoorEvent === 1) {
+          tl.call(() => { ui.heart(rate); speak(shuffle(DOOR_TALKS)[0]); say('문 앞에서 대화 중', `${name}, 아직 문 밖입니다.`); }, null, t);
+          t += 2.2;
+          tl.call(() => { ui.heart(rate + 10); speak('음...'); say(null, '대표님이 문고리를 잡았다 놓습니다.'); }, null, t);
+          t += 1.5;
+        } else if (atDoorEvent === 2) {
+          tl.call(() => {
+            ui.ring();
+            ui.heart(0);
+            unitOf(name).classList.add('onphone');
+            bubble.hidden = true;
+            say(`${name}의 전화가 울립니다`, '문 앞에서 전화를 받습니다. "네, 아이티스정보통신입니다."');
+          }, null, t);
+          t += 1.9;
+          tl.call(() => { ui.heart(rate); speak(shuffle(['통화 끝나면 얘기해요.', '고객 전화예요?', '...기다릴게요.'])[0]); say('대표님이 기다립니다', '문은 아직 닫혀 있습니다.'); }, null, t);
+          t += 1.8;
+          tl.call(() => unitOf(name).classList.remove('onphone'), null, t);
+        }
         if (stage === 3) { regret(); return; }
         tl.call(() => {
           bubble.hidden = true;
           inside(name, true);
-          ui.hit(false);
-          say('문이 닫혔습니다', '안에서 아무 소리도 안 들립니다.');
+          ui.hit(true);
+          ui.heart(0);
+          say('문이 닫혔습니다', `${name}, 210호에 들어갔습니다.`);
         }, null, t);
-        tl.call(() => { ui.heart(54); say(null, '문고리를 다들 쳐다봅니다.'); }, null, t + 1.2);
-        t += 2.8;
-        if (stage === 4) { regret(); return; }
+        t += 2;
         tl.call(() => {
           ui.heart(0);
           ui.hit(true);

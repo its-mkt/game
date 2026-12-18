@@ -6,16 +6,17 @@
 
   /*
    * 면담자 한 명을 정하기까지 부르는 순서. 마지막만 진짜이고 앞은 불렀다가 돌려보낸다.
-   * stage 는 돌려보내는 시점: 1 부른 직후, 2 걸어오는 중, 3 문 앞, 4 대표실에 들어간 뒤. 진짜는 0
+   * stage 는 돌려보내는 시점: 1 부른 직후, 2 걸어오는 중, 3 문 앞. 진짜는 0. 문 안에 들어간 사람은 다시 나오지 않는다(들어가면 당첨)
    * 그 시점까지는 진짜와 똑같이 보이고, 돌려보낸 사람이 다시 불릴 수도 있다
+   * door 는 문 앞에서 생기는 일: 0 없음, 1 대표님과 대화, 2 전화. 진짜와 가짜에 같은 확률로 생긴다
    */
   function buildCalls(active, payer, fakes) {
-    const chain = [{ name: payer, stage: 0, phone: ring() }];
+    const chain = [{ name: payer, stage: 0, phone: ring(), door: randomInt(3) }];
     while (chain.length <= fakes) {
       const name = shuffle(active.filter((n) => n !== chain[0].name))[0];
       const phone = ring();
       /* 전화가 온 가짜는 절반쯤 통화가 길어져 대표님이 포기한다. 진짜는 통화가 끝나면 그대로 들어간다 */
-      chain.unshift({ name, stage: phone && randomInt(2) ? 1 : 1 + randomInt(4), phone });
+      chain.unshift({ name, stage: phone && randomInt(2) ? 1 : 1 + randomInt(3), phone, door: randomInt(3) });
     }
     return chain;
   }
@@ -31,12 +32,6 @@
     return r < 18 ? 2 : 3;
   }
 
-  /*
-   * 반차: 대표님이 나오자마자 신청서를 내는 사람. 매 판 참가자의 30%(올림)에서 40%(내림) 사이가 낸다.
-   * 한 명만 냈으면 50% 확률로 반려된다. 두 명 이상 냈으면 승인과 반려가 적어도 한 명씩 나온다(두 명이면 한 명만 반려).
-   * 승인(퇴근)은 면담자가 아닌 사람 중에서만 고르고(적어도 한 명은 남긴다), 반려는 누구나 될 수 있다.
-   * 그래서 가방을 챙겼다는 것만으로는 힌트가 되지 않는다
-   */
   /*
    * 외근: 자리를 비우는 사람. 나가는 때는 판마다 다르다(대표님이 나오기 전, 순회 도중, 순회가 끝난 직후). 참가자의 20%(내림, 최소 1명)이고 많아도 2명.
    * 대표님이 나오기 전에 나간 사람은 50% 확률로 면담 직전에 복귀한다. 복귀하는 사람은 누구나 될 수 있고(면담자일 수도 있다),
@@ -60,23 +55,20 @@
     return list;
   }
 
+  /*
+   * 반차: 대표님이 나오자마자 신청서를 내는 사람. 매 판 한 명.
+   * 50% 확률로 반려된다. 승인되면 바로 나가지 않고 면담 직전에 퇴근하는데, 그때 25% 확률로 대표님에게 붙잡힌다.
+   * 끝내 퇴근하는 사람은 면담자가 아닌 사람 중에서만 고르고(적어도 한 명은 남긴다),
+   * 반려되거나 붙잡히는 사람은 누구나 될 수 있다. 그래서 반차를 냈다는 것만으로는 힌트가 되지 않는다
+   */
   function pickLeaves(names, result) {
-    const least = Math.ceil(names.length * 0.3);
-    const size = least + randomInt(Math.max(least, Math.floor(names.length * 0.4)) - least + 1);
-    const oks = Array.from({ length: size }, () => randomInt(2) === 0);
-    if (size > 1 && oks.every(Boolean)) oks[randomInt(size)] = false;
-    if (size > 1 && !oks.some(Boolean)) oks[randomInt(size)] = true;
-    const used = new Set();
-    const leaves = [];
-    oks.forEach((want) => {
-      const pool = result.safe.filter((n) => !used.has(n));
-      const ok = want && pool.length > 1;
-      const name = shuffle(ok ? pool : names.filter((n) => !used.has(n)))[0];
-      if (!name) return;
-      used.add(name);
-      leaves.push({ name, ok });
-    });
-    return leaves;
+    if (!names.length) return [];
+    const ok = randomInt(2) === 0;
+    let caught = ok && randomInt(4) === 0;
+    const pool = result.safe;
+    if (ok && !caught && pool.length < 2) caught = true;
+    const name = shuffle(ok && !caught ? pool : names)[0];
+    return [{ name, ok, caught, gone: ok && !caught }];
   }
 
   /* 말 거는 사람과 부르는 순서는 무작위다. 중간까지만 보고는 누가 면담자인지 알 수 없다 */
@@ -86,10 +78,9 @@
     const back = plan.filter((o) => o.back).map((o) => o.name);
     const here = names.filter((n) => !away.includes(n));
     const leaves = pickLeaves(here, { ...result, safe: result.safe.filter((n) => !away.includes(n)) });
-    const stay = [...here, ...back].filter((n) => !leaves.some((x) => x.ok && x.name === n));
+    const stay = [...here, ...back].filter((n) => !leaves.some((x) => x.gone && x.name === n));
     /* 자리에 있는 사람의 절반(올림)에서 전원 사이. 몇 명에게 말을 걸지도 매번 다르다 */
-    /* 반차로 퇴근한 사람은 대표님이 돌기 전에 이미 나갔으므로 말을 걸 수 없다 */
-    const seated = here.filter((n) => !leaves.some((l) => l.ok && l.name === n));
+    const seated = here;
     const least = Math.ceil(seated.length / 2);
     const size = least + randomInt(seated.length - least + 1);
     const visits = shuffle(seated).slice(0, size);
