@@ -52,7 +52,6 @@
         <h2 id="headline"></h2>
         <p class="line" id="line" aria-live="polite"></p>
       </div>
-      <button type="button" class="skip" id="skipBtn">결과 바로 보기</button>
     </div>`;
 
   const RESULT = `
@@ -344,7 +343,6 @@
     });
     $('payerRow').addEventListener('change', (e) => { state.payers = Number(e.target.value); save(); renderSetup(); });
     $('startBtn').addEventListener('click', start);
-    $('skipBtn').addEventListener('click', () => reveal(false));
     $('againBtn').addEventListener('click', () => (present().length < 2 ? showSetup() : start()));
     $('editBtn').addEventListener('click', showSetup);
 

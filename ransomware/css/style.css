@@ -63,9 +63,8 @@ body{background:var(--night)}
 .count{color:#cdbdf5}
 .screen h2{font-size:36px;margin:2px 0 4px}
 .line{font-size:20px;line-height:30px;min-height:30px}
-.skip,.auto{position:absolute;top:16px;margin:0;padding:10px 14px;background:#5d4b8a;color:#fff}
-.skip{right:16px}
-.auto{right:158px;background:var(--tape);color:#1b1b1b}
+.auto{position:absolute;top:16px;margin:0;padding:10px 14px;background:#5d4b8a;color:#fff}
+.auto{right:16px;background:var(--tape);color:#1b1b1b}
 
 /* 함정: 화면 전체에 자물쇠가 들어찬다 */
 [data-event=locked]{background:#8a0f2a}
@@ -96,7 +95,6 @@ body{background:var(--night)}
   .screen{padding:10px 12px 52px}
   .screen h2{font-size:22px;margin:2px 0}
   .line{font-size:15px;line-height:22px;min-height:44px}
-  .skip,.auto{top:auto;bottom:10px;padding:8px 12px}
-  .skip{right:12px}
+  .auto{top:auto;bottom:10px;padding:8px 12px}
   .auto{right:auto;left:12px}
 }

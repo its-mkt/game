@@ -50,7 +50,6 @@ h1{font-size:36px}
 .count{color:#a9d0ee}
 .screen h2{font-size:36px;margin:20px 0 16px}
 .line{font-size:20px;line-height:1.6}
-.skip{display:block;margin:16px auto 0;padding:10px 16px;background:var(--steel);color:#fff}
 
 /* 결과 */
 body:has(.result:not([hidden])){overflow:hidden}
