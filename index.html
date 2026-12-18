@@ -5,83 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>아이티스 랜덤 게임</title>
-<link rel="icon" href="server-survival/thumb.svg">
-<link rel="stylesheet" href="common/common.css">
-<style>
-  /* 커피 자판기: 번호 버튼을 눌러 게임을 고른다 */
-  body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:32px 16px;background:linear-gradient(#f2d9a6 0 78%,#b98d5c 78%)}
-  .machine{width:min(940px,100%);background:#b3261a;border:8px solid #7c1712;border-bottom-width:28px;padding:28px}
-  header{color:#fff;margin-bottom:24px}
-  .machine h1{font-size:48px}
-  header p{margin-top:6px}
-  .window{list-style:none;padding:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:#fff6e2;border:8px solid #7c1712}
-  .item{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none;background:#fff;border-bottom:8px solid #d9c49a}
-  .item img{display:block;width:100%;aspect-ratio:3/2;background:#c6d5de}
-  .item div{padding:14px 14px 0;flex:1}
-  .item h2{font-size:24px}
-  .item p{margin-top:4px;color:var(--ink-soft)}
-  .key{display:flex;align-items:center;justify-content:center;height:48px;margin:14px;background:var(--tape);border-bottom:5px solid #b98a0c;font:700 24px/1 Galmuri11,"Malgun Gothic",sans-serif}
-  .item:hover .key{background:#ffd95c}
-  .item:active .key{border-bottom-width:1px;translate:0 4px}
-  .soon{display:grid;place-items:center;min-height:120px;border:3px dashed #c9b58c;color:#6f5a30}
-  .tray{height:56px;margin:24px auto 0;width:60%;background:#3d0c09;border-top:8px solid #7c1712}
-  @media (max-width:820px){.window{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:600px){
-    .machine{padding:18px 12px}
-    .machine h1{font-size:36px}
-    .window{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
-    .soon{min-height:72px}
-    /* 휴대폰: 그림 왼쪽, 글과 번호 오른쪽으로 눕혀 한 화면에 여러 게임이 보이게 */
-    .item{display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:1fr auto;border-bottom-width:6px}
-    .item img{grid-row:1 / 3;height:100%;aspect-ratio:auto;object-fit:cover}
-    .item div{padding:10px 12px 0}
-    .item h2{font-size:19px}
-    .item p{font-size:14px;line-height:1.4}
-    .key{height:36px;margin:8px 12px 10px;font-size:18px;border-bottom-width:4px}
-  }
-</style>
+<link rel="icon" href="/chip-drop/thumb.svg">
 </head>
 <body>
-<main class="machine">
-  <header>
-    <h1>아이티스 랜덤 게임</h1>
-    <p>번호를 누르세요. 누가 걸릴지는 운이 정합니다.</p>
-  </header>
-  <ol class="window" id="window"></ol>
-  <div class="tray" aria-hidden="true"></div>
-</main>
-<script src="games.js"></script>
-<script>
-  (function () {
-    const list = document.getElementById('window');
-    const make = (tag, cls, text) => {
-      const node = document.createElement(tag);
-      if (cls) node.className = cls;
-      if (text) node.textContent = text;
-      return node;
-    };
-    window.ITS_GAMES.forEach((game, i) => {
-      const li = make('li');
-      const a = make('a', 'item');
-      a.href = game.id + '/index.html';
-      const img = make('img');
-      img.src = game.id + '/thumb.svg';
-      img.alt = '';
-      const text = make('div');
-      text.append(make('h2', '', game.name), make('p', '', game.desc));
-      a.append(img, text, make('span', 'key', (i + 1) + '번'));
-      li.append(a);
-      list.append(li);
-    });
-    /* 세 칸짜리 줄이 차도록 빈 칸을 채운다 */
-    for (let n = window.ITS_GAMES.length; n % 3; n++) list.append(make('li', 'soon', (n + 1) + '번 준비 중'));
-    /* 숫자 키로도 고른다 */
-    addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.altKey || e.metaKey) return;
-      const game = /^[1-9]$/.test(e.key) && window.ITS_GAMES[e.key - 1];
-      if (game) location.href = game.id + '/index.html';
-    });
-  })();
-</script>
+<div id="app"></div>
+<script type="module" src="/src/home/main.tsx"></script>
 </body>
 </html>
