@@ -4,12 +4,12 @@
 
 | 번호 | 폴더 | 게임 |
 |---|---|---|
-| 1 | `server-survival` | 서버실 생존기 |
-| 2 | `delivery-race` | 납품 레이스 |
-| 3 | `phone-relay` | 전화 돌리기 |
-| 4 | `ransomware` | 랜섬웨어 해체 (직접 뽑음, 숨겨 둔 함정 케이블을 뽑은 사람이 물주) |
-| 5 | `ceo-talk` | 대표님 면담 |
-| 6 | `snack-cctv` | 탕비실 CCTV (하나 남은 과자를 먹은 범인 찾기) |
+| 1 | `ceo-talk` | 대표님 면담 |
+| 2 | `warehouse-cctv` | 창고 CCTV (창고에서 사라진 AI 워크스테이션을 가져간 범인 찾기) |
+| 3 | `ransomware` | 랜섬웨어 해체 (직접 뽑음, 숨겨 둔 함정 케이블을 뽑은 사람이 물주) |
+| 4 | `server-survival` | 서버실 생존기 |
+| 5 | `cart-race` | 구르마 레이스 |
+| 6 | `phone-relay` | 전화 돌리기 |
 
 - 실행: `start-local.cmd` (http://localhost:8000/) 또는 `index.html` 더블클릭
 - 공개 주소: https://its.itket.com/game/ (`main` 에 push 하면 GitHub Pages 가 반영). GitHub 저장소 이름이 `its-mkt/game` 이어야 이 경로로 열린다. 그래서 파일 경로는 모두 상대 경로로 쓴다

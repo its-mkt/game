@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>커피 내기 게임</title>
+<title>아이티스 랜덤 게임</title>
 <link rel="icon" href="server-survival/thumb.svg">
 <link rel="stylesheet" href="common/common.css">
 <style>
@@ -14,7 +14,6 @@
   header{color:#fff;margin-bottom:24px}
   .machine h1{font-size:48px}
   header p{margin-top:6px}
-  header .place{display:inline-block;margin:0 0 14px;padding:4px 14px;background:#fff6e2;color:#7c1712;font:700 18px/1.5 Galmuri11,"Malgun Gothic",sans-serif}
   .window{list-style:none;padding:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:#fff6e2;border:8px solid #7c1712}
   .item{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none;background:#fff;border-bottom:8px solid #d9c49a}
   .item img{display:block;width:100%;aspect-ratio:3/2;background:#c6d5de}
@@ -32,15 +31,21 @@
     .machine h1{font-size:36px}
     .window{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
     .soon{min-height:72px}
+    /* 휴대폰: 그림 왼쪽, 글과 번호 오른쪽으로 눕혀 한 화면에 여러 게임이 보이게 */
+    .item{display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:1fr auto;border-bottom-width:6px}
+    .item img{grid-row:1 / 3;height:100%;aspect-ratio:auto;object-fit:cover}
+    .item div{padding:10px 12px 0}
+    .item h2{font-size:19px}
+    .item p{font-size:14px;line-height:1.4}
+    .key{height:36px;margin:8px 12px 10px;font-size:18px;border-bottom-width:4px}
   }
 </style>
 </head>
 <body>
 <main class="machine">
   <header>
-    <p class="place">아이티스정보통신 탕비실</p>
-    <h1>커피 내기 게임</h1>
-    <p>번호를 누르세요. 누가 살지는 운이 정합니다.</p>
+    <h1>아이티스 랜덤 게임</h1>
+    <p>번호를 누르세요. 누가 걸릴지는 운이 정합니다.</p>
   </header>
   <ol class="window" id="window"></ol>
   <div class="tray" aria-hidden="true"></div>
