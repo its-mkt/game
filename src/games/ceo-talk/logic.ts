@@ -6,15 +6,16 @@ import { shuffle, randomInt } from '../../common/draw';
  * 면담자 한 명을 정하기까지 부르는 순서. 마지막만 진짜이고 앞은 불렀다가 돌려보낸다.
  * stage 는 돌려보내는 시점: 1 부른 직후, 2 걸어오는 중, 3 문 앞. 진짜는 0. 문 안에 들어간 사람은 다시 나오지 않는다(들어가면 당첨)
  * 그 시점까지는 진짜와 똑같이 보이고, 돌려보낸 사람이 다시 불릴 수도 있다
- * door 는 문 앞에서 생기는 일: 0 없음, 1 대표님과 대화, 2 전화. 진짜와 가짜에 같은 확률로 생긴다
+ * door 는 문 앞에서 생기는 일: 0 없음, 1 대표님과 대화. 진짜와 가짜에 같은 확률로 생긴다
+ * 전화(phone)는 자리에 앉아 있을 때, 부른 순간에만 온다
  */
 function buildCalls(active, payer, fakes) {
-  const chain = [{ name: payer, stage: 0, phone: ring(), door: randomInt(3) }];
+  const chain = [{ name: payer, stage: 0, phone: ring(), door: randomInt(2) }];
   while (chain.length <= fakes) {
     const name = shuffle(active.filter((n) => n !== chain[0].name))[0];
     const phone = ring();
     /* 전화가 온 가짜는 절반쯤 통화가 길어져 대표님이 포기한다. 진짜는 통화가 끝나면 그대로 들어간다 */
-    chain.unshift({ name, stage: phone && randomInt(2) ? 1 : 1 + randomInt(3), phone, door: randomInt(3) });
+    chain.unshift({ name, stage: phone && randomInt(2) ? 1 : 1 + randomInt(3), phone, door: randomInt(2) });
   }
   return chain;
 }
