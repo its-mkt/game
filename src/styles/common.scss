@@ -133,3 +133,8 @@ th{background:#e9eef1}
 .menu [aria-current] b{color:var(--tape)}
 @keyframes menu-in{from{transform:translateX(-100%)}}
 @media (prefers-reduced-motion:reduce){.menu[open]{animation:none}}
+/* 줄 길이를 고르게: 제목은 마지막 단어만 넘어가지 않게, 문장은 한 단어만 남는 줄을 줄인다 */
+h1,h2,.crash-main{text-wrap:balance}
+p,.lead{text-wrap:pretty}
+/* 참가·삭제 같은 짧은 버튼 글자는 쪼개지 않는다 */
+[data-controls] button,.payer-row span,.bar-home,.sound{white-space:nowrap}
