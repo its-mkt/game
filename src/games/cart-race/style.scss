@@ -85,3 +85,6 @@
 [data-event=photo] .room{filter:grayscale(1) contrast(1.15)}
 [data-event=photo] .done{opacity:.15}
 [data-event=photo] .road{outline:10px solid #fff}
+/* 다섯 글자 이름이 칸에 1~2px 넘쳐 잘리던 것을 자간으로 맞춘다 */
+.cargo{letter-spacing:-0.04em}
+@media (max-width:400px){.cargo{padding:0 6px;font-size:15px}}

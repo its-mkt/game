@@ -400,18 +400,6 @@ function play(names, result, ui) {
         t += 2.2;
         tl.call(() => { ui.heart(rate + 10); speak('음...'); say(null, '대표님이 문고리를 잡았다 놓습니다.'); }, null, t);
         t += 1.5;
-      } else if (atDoorEvent === 2) {
-        tl.call(() => {
-          ui.ring();
-          ui.heart(0);
-          unitOf(name).classList.add('onphone');
-          bubble.hidden = true;
-          say(`${name}의 전화가 울립니다`, '문 앞에서 전화를 받습니다. "네, 아이티스정보통신입니다."');
-        }, null, t);
-        t += 1.9;
-        tl.call(() => { ui.heart(rate); speak(shuffle(['통화 끝나면 얘기해요.', '고객 전화예요?', '...기다릴게요.'])[0]); say('대표님이 기다립니다', '문은 아직 닫혀 있습니다.'); }, null, t);
-        t += 1.8;
-        tl.call(() => unitOf(name).classList.remove('onphone'), null, t);
       }
       if (stage === 3) { regret(); return; }
       tl.call(() => {

@@ -98,3 +98,5 @@ body{background:#23494d}
 @media (prefers-reduced-motion:reduce){.onphone .person::before{animation:none}}
 /* 반차 신청서를 든 직원 */
 .paper .person::before{content:"";position:absolute;right:-6%;top:40%;width:22%;height:30%;background:#fff;border:2px solid #1b1b1b;z-index:2}
+/* 다섯 글자 이름이 칸에 1~2px 넘쳐 잘리던 것을 자간으로 맞춘다 */
+.plate{letter-spacing:-0.04em}

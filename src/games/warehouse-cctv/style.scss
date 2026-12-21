@@ -107,3 +107,5 @@ body{background:var(--choco)}
   [data-phase=play] .plate,[data-phase=final] .plate{font-size:13px;padding:0 2px;border-width:1px}
   [data-phase=play] .free,[data-phase=final] .free{font-size:12px;line-height:18px;padding:0 6px}
 }
+/* 좁은 휴대폰: 진행 중 용의자 줄을 3열로 해 긴 이름이 잘리지 않게 */
+@media (max-width:420px){[data-phase=play] .units,[data-phase=final] .units{grid-template-columns:repeat(3,minmax(0,1fr))}}

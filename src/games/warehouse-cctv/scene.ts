@@ -43,13 +43,15 @@ const BACKS = [
 ];
 const svg = (height, body) => `<svg viewBox="0 0 32 ${height}" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`;
 const CUP = '<path fill="#fff" d="M24 24h6v8h-6z"/><path fill="#7a4a26" d="M24 24h6v2h-6z"/>';
+/* 범인: 놀라 벌린 입, 두 팔로 끌어안은 AI 워크스테이션(초록 표시등·노란 라벨) */
+const GUILTY = '<path fill="#1b1b1b" d="M15 16h3v2h-3z"/><path fill="#1d2228" d="M9 20h14v12H9z"/><path fill="#2f3740" d="M10 21h12v10H10z"/><path fill="#5ef08a" d="M11 23h10v1H11zM11 26h10v1H11z"/><path fill="#e0b43a" d="M11 29h5v1h-5z"/><path fill="#7fd3ff" d="M20 29h1v1h-1z"/><path fill="#f0c39a" d="M7 24h3v3H7zM22 24h3v3h-3z"/>';
 const front = (look, guilty) => svg(32, `<path fill="#f0c39a" d="M10 7h12v12H10zM14 19h4v2h-4z"/>
   <path fill="#1b1b1b" d="${guilty ? 'M12 11h3v3h-3zM18 11h3v3h-3z' : 'M13 12h2v2h-2zM18 12h2v2h-2z'}"/>
   <g fill="${TINTS[look.tint]}">${HAIRS[look.hair]}</g><path fill="${TOPS[look.top]}" d="M7 21h18v11H7z"/>
   ${look.glasses ? '<path fill="#101010" d="M11 10h6v1h-6zM11 15h6v1h-6zM11 10h1v6h-1zM16 10h1v6h-1zM17 12h1v1h-1zM18 10h5v1h-5zM18 15h5v1h-5zM18 10h1v6h-1zM22 10h1v6h-1z"/>' : ''}
   ${look.badge ? '<path fill="#1c2a6b" d="M11 21h1v4h-1zM20 21h1v4h-1zM12 25h2v1h-2zM18 25h2v1h-2z"/><path fill="#fff" d="M13 26h6v5h-6z"/><path fill="#1c2a6b" d="M14 27h4v1h-4z"/>' : ''}
   ${look.cup ? CUP : ''}
-  ${guilty ? '<path fill="#c98a45" d="M12 16h8v4h-8z"/><path fill="#5b3314" d="M13 17h1v1h-1zM16 18h1v1h-1zM18 16h1v1h-1z"/><path fill="#c98a45" d="M9 18h1v1H9zM22 17h1v1h-1zM10 21h1v1h-1z"/>' : ''}`);
+  ${guilty ? GUILTY : ''}`);
 
 /* 아직 안 밝혀진 곳은 모자이크로 남긴다. 생김새를 미리 알려 주지 않도록 모양도 누구나 같다 */
 const GRAYS = ['#28322e', '#3a4641', '#4a5852', '#59685f'];

@@ -47,3 +47,5 @@
   [data-phase=play] .units,[data-phase=done] .units{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:420px){.units{grid-template-columns:minmax(0,1fr)}}
+/* 좁은 휴대폰: 진행 중 명단을 2열로 해 긴 이름이 잘리지 않게 */
+@media (max-width:420px){[data-phase=play] .units,[data-phase=done] .units{grid-template-columns:repeat(2,minmax(0,1fr))}}
