@@ -222,6 +222,7 @@ export default function Shell({ game }: { game: GameConfig }) {
       done: () => showResult(true)
     };
     running.current = game.play(names, result, ui);
+    thrill.music();
   }
 
   /* 진행 중에 나갔다 돌아오면 저장된 결과를 바로 보여 준다 */

@@ -20,7 +20,7 @@
 
 - `index.html`, `<게임>/index.html`: 페이지 입구 (Vite). 주소를 예전과 같게 유지한다
 - `src/home`: 게임 선택 화면
-- `src/common/games.ts` 게임 목록, `draw.ts` 추첨, `thrill.ts` 심장 박동·충격·효과음 (결과에 관여하지 않음)
+- `src/common/games.ts` 게임 목록, `draw.ts` 추첨, `thrill.ts` 심장 박동·충격·효과음, `bgm.ts` 배경음악 (음원 파일 없이 `ui.heart()` 박동 수에 맞춰 빨라지고 악기가 늘어남. 둘 다 결과에 관여하지 않음)
 - `src/shell`: 공통 틀 — 헤더(`Bar`), 명단·물주 수·중계 화면·견적서(`Shell`), 저장(`store`)
 - `src/games/<게임>/`: `logic.ts` 결과에 맞춘 진행 순서(DOM 없음), `scene.ts` 연출(GSAP), `Room.tsx` 무대, `style.scss`, `main.tsx` 입구
 - `public/`: 썸네일, 옛 주소 넘김(`server-survival` → `chip-drop`)
