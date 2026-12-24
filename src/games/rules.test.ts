@@ -38,9 +38,39 @@ describe.each(CASES)('%i명 중 %i명', (n, k) => {
       lasts.forEach((c: Any) => expect(c.stage).toBe(0));
       t.rounds.forEach((c: Any) => c.slice(0, -1).forEach((x: Any) => expect(x.stage).toBeGreaterThanOrEqual(1)));
       const gone = [...t.leaves.filter((l: Any) => l.gone), ...t.outings.filter((o: Any) => !o.back)].map((x: Any) => x.name);
+      if (t.vp) {
+        const { name, when, at, round } = t.vp;
+        expect(gone).not.toContain(name);
+        gone.push(name);
+        /* 데려간 뒤에는 말을 걸거나 부르지 않는다 */
+        const later = when === 'call' ? [...t.rounds[round].slice(at + 1), ...t.rounds.slice(round + 1).flat()] : t.rounds.flat();
+        later.forEach((c: Any) => expect(c.name).not.toBe(name));
+        if (when === 'call') expect(at).toBeLessThan(t.rounds[round].length - 1);
+        if (when === 'tour') {
+          expect(at).toBeGreaterThanOrEqual(1);
+          expect(at).toBeLessThanOrEqual(t.visits.length);
+          expect(t.visits.slice(at)).not.toContain(name);
+          expect(t.outings.map((o: Any) => o.name)).not.toContain(name);
+          expect(t.leaves.filter((l: Any) => l.ok).map((l: Any) => l.name)).not.toContain(name);
+        }
+      }
       gone.forEach((x: string) => expect(r.payers).not.toContain(x));
       expect(n - gone.length).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it('1 대표님 면담: 부사장님은 75%의 판에 오고, 면제될 사람이 한 명뿐이면 오지 않음', () => {
+    const runs = 2000;
+    let came = 0;
+    const times = new Set<string>();
+    for (let i = 0; i < runs; i++) {
+      const { vp } = buildTour(names, draw(names, k)) as Any;
+      if (vp) { came++; times.add(vp.when); }
+    }
+    if (n - k < 2) expect(came).toBe(0);
+    /* 표준편차 1%p 의 다섯 배 넘게 벗어나면 실패 */
+    else expect(Math.abs(came / runs - 0.75)).toBeLessThan(0.06);
+    if (n - k >= 2) expect([...times].sort()).toEqual(['before', 'call', 'tour']);
   });
 
   it('2 창고 CCTV: 물주는 모든 단서와 맞고, 풀려난 사람은 물주가 아님', () => {
