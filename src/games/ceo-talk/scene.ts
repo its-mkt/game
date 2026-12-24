@@ -307,34 +307,41 @@ function play(names, result, ui) {
   function vpAt(when, at, round) {
     if (tour.vp?.when !== when || tour.vp.at !== at || tour.vp.round !== round) return;
     const { name } = tour.vp;
-    /* 순회 중에는 대표님이 자리 오른쪽에 서 있으므로 왼쪽에 선다 */
-    const beside = () => (when === 'tour' ? { ...atSeat(name), x: Math.max(0, box(unitOf(name)).x - 4) } : atSeat(name));
     const outside = () => ({ x: -vp.offsetWidth - 8, y: atSeat(name).y });
+    /* 왼쪽 끝에서 나타나 이름을 부른다. 불린 사람이 대답하고 걸어오면 함께 나간다 */
     tl.call(() => {
       ui.hit(true);
       ui.heart(96);
-      const first = atSeat(names[0]);
-      gsap.set(vp, { x: -vp.offsetWidth - 8, y: first.y, autoAlpha: 1 });
-      walk({ x: 6, y: first.y }, 0.8, vp);
+      gsap.set(vp, { ...outside(), autoAlpha: 1 });
+      walk({ x: 6, y: outside().y }, 0.8, vp);
       say('부사장님이 들어왔습니다', '대표님이 말을 멈췄습니다.');
     }, null, t);
-    t += 1.2;
-    tl.call(() => { speak('잠깐만요. 한 명만 데려갈게요.', vp); say(null, '부사장님이 사무실을 둘러봅니다.'); }, null, t);
-    t += 2;
-    tl.call(() => { ui.heart(120); unitOf(name).classList.add('tense'); walk(beside(), 1.2, vp); say('부사장님이 걸어옵니다', '누구를 데려갈까요?'); }, null, t);
-    t += 1.4;
-    tl.call(() => { ui.tick(); speak(`${name} 님, 저 좀 도와줘요.`, vp); say(`부사장님이 ${name} 호출`, '대표님 눈치를 봅니다.'); }, null, t);
-    t += 1.9;
+    t += 0.9;
+    tl.call(() => {
+      ui.tick();
+      ui.heart(120);
+      unitOf(name).classList.add('tense');
+      speak(`${name}씨 잠깐 시간되나?`, vp);
+      say(`부사장님이 ${name} 호출`, '대표님 눈치를 봅니다.');
+    }, null, t);
+    t += 2.2;
+    tl.call(() => {
+      ui.tick();
+      speak('네!', person(name));
+      say(null, `${name}, 바로 대답합니다.`);
+    }, null, t);
+    t += 1.3;
     tl.call(() => {
       ui.hit(false);
       ui.heart(76);
-      speak('어... 그래요. 데려가요.');
+      bubble.hidden = true;
       unitOf(name).classList.remove('tense');
       unitOf(name).querySelector('.free').textContent = '부사장 호출';
       unitOf(name).classList.add('safe');
       stepOut(name);
-      moves.push(gsap.to(vp, { ...outside(), duration: 1.7, ease: 'none', onComplete: () => gsap.set(vp, { autoAlpha: 0 }) }));
-      say('부사장님 호출', `${name}, 부사장님을 따라나섭니다. 면담에서 빠졌습니다.`);
+      /* 걸어온 사람이 옆에 올 때쯤 부사장님도 돌아선다 */
+      moves.push(gsap.to(vp, { ...outside(), delay: 1, duration: 0.7, ease: 'none', onComplete: () => gsap.set(vp, { autoAlpha: 0 }) }));
+      say('부사장님 호출', `${name}, 부사장님과 함께 나갑니다. 면담에서 빠졌습니다.`);
     }, null, t);
     t += 2.4;
     tl.call(() => {
