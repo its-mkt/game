@@ -42,6 +42,8 @@ const svg = (height, body) => `<svg viewBox="0 0 32 ${height}" shape-rendering="
 const FACE = '<path fill="#f0c39a" d="M10 7h12v12H10zM14 19h4v2h-4z"/><path fill="#1b1b1b" d="M13 12h2v2h-2zM18 12h2v2h-2z"/>';
 const person = (i) => svg(32, `${FACE}<g fill="${HAIR_COLORS[(i * 3) % 4]}">${HAIRS[i % 4]}</g><path fill="${SHIRTS[i % 7]}" d="M7 21h18v11H7z"/>`);
 const CEO = svg(46, `${FACE}<path fill="#aeb5bb" d="M9 3h14v5H9zM8 6h2v6H8zM22 6h2v6h-2z"/><path fill="#8f979e" d="M12 10h4v1h-4zM17 10h4v1h-4z"/><path fill="#262b3d" d="M6 21h20v15H6z"/><path fill="#fff" d="M13 21h6v7h-6z"/><path fill="#c8281d" d="M15 21h2v8h-2z"/><path fill="#1a1e2c" d="M9 36h6v8H9zM17 36h6v8h-6z"/><path fill="#111" d="M8 44h7v2H8zM17 44h7v2h-7z"/>`);
+/* 부사장님: 대표님과 헷갈리지 않게 검은 머리에 갈색 정장 */
+const VP = svg(46, `${FACE}<path fill="#2b2320" d="M9 3h14v5H9zM8 5h2v6H8zM22 5h2v6h-2z"/><path fill="#7a4a2b" d="M6 21h20v15H6z"/><path fill="#fff" d="M13 21h6v7h-6z"/><path fill="#1f7a72" d="M15 21h2v8h-2z"/><path fill="#4a2c19" d="M9 36h6v8H9zM17 36h6v8h-6z"/><path fill="#111" d="M8 44h7v2H8zM17 44h7v2h-7z"/>`);
 
 let made = 0;
 const looks = new Map(); // 같은 사람은 화면이 바뀌어도 같은 모습
@@ -70,10 +72,13 @@ function play(names, result, ui) {
   door.classList.remove('open');
   const ceo = el('div', 'ceo');
   ceo.innerHTML = CEO;
+  const vp = el('div', 'ceo');
+  vp.innerHTML = VP;
+  gsap.set(vp, { autoAlpha: 0 });
   const bubble = el('p', 'bubble');
   bubble.setAttribute('aria-hidden', 'true');
   bubble.hidden = true;
-  office.append(ceo, bubble);
+  office.append(ceo, vp, bubble);
 
   /* 위치는 움직이는 순간에 잰다 (창 크기가 바뀌어도 맞게) */
   const box = (node) => {
@@ -90,10 +95,10 @@ function play(names, result, ui) {
     return { x: Math.min(s.x + s.w * 0.74, office.clientWidth - ceo.offsetWidth), y: s.y + s.h - ceo.offsetHeight - 4 };
   };
   const moves = [];
-  const walk = (target, duration) => {
+  const walk = (target, duration, who = ceo) => {
     bubble.hidden = true;
-    moves.push(gsap.to(ceo, { ...target, duration, ease: 'sine.inOut' }));
-    if (!calm) moves.push(gsap.fromTo(ceo.firstChild, { y: 0 }, { y: -5, duration: duration / 6, repeat: 5, yoyo: true, ease: 'none' }));
+    moves.push(gsap.to(who, { ...target, duration, ease: 'sine.inOut' }));
+    if (!calm) moves.push(gsap.fromTo(who.firstChild, { y: 0 }, { y: -5, duration: duration / 6, repeat: 5, yoyo: true, ease: 'none' }));
   };
   /* who: 말하는 사람(기본은 대표님) */
   const speak = (text, who = ceo) => {
@@ -226,13 +231,15 @@ function play(names, result, ui) {
     tl.call(() => unitOf(name).classList.remove('tense'), null, t + beat);
     t += beat;
     outAt(i + 1).forEach((who) => { t += goOut(who, t, true); });
+    vpAt('tour', i + 1);
   });
 
   /* 돌아가는 척하다가 멈춘다 */
   tl.call(() => {
     ui.heart(62);
     walk(atDoor(), 1.2);
-    const missed = names.length - tour.outings.length - tour.visits.length;
+    const taken = tour.vp?.when === 'tour' && !tour.visits.includes(tour.vp.name) ? 1 : 0;
+    const missed = names.length - tour.outings.length - tour.visits.length - taken;
     say('대표님이 돌아갑니다', missed ? `${missed}명은 말을 못 들었습니다. 다행일까요?` : '끝난 걸까요?');
   }, null, t);
   t += 2.3;
@@ -296,6 +303,50 @@ function play(names, result, ui) {
   }, null, t);
   t += 1.9;
 
+  /* 정한 때가 되면 부사장님이 들어와 한 명을 데려간다 */
+  function vpAt(when, at, round) {
+    if (tour.vp?.when !== when || tour.vp.at !== at || tour.vp.round !== round) return;
+    const { name } = tour.vp;
+    /* 순회 중에는 대표님이 자리 오른쪽에 서 있으므로 왼쪽에 선다 */
+    const beside = () => (when === 'tour' ? { ...atSeat(name), x: Math.max(0, box(unitOf(name)).x - 4) } : atSeat(name));
+    const outside = () => ({ x: -vp.offsetWidth - 8, y: atSeat(name).y });
+    tl.call(() => {
+      ui.hit(true);
+      ui.heart(96);
+      const first = atSeat(names[0]);
+      gsap.set(vp, { x: -vp.offsetWidth - 8, y: first.y, autoAlpha: 1 });
+      walk({ x: 6, y: first.y }, 0.8, vp);
+      say('부사장님이 들어왔습니다', '대표님이 말을 멈췄습니다.');
+    }, null, t);
+    t += 1.2;
+    tl.call(() => { speak('잠깐만요. 한 명만 데려갈게요.', vp); say(null, '부사장님이 사무실을 둘러봅니다.'); }, null, t);
+    t += 2;
+    tl.call(() => { ui.heart(120); unitOf(name).classList.add('tense'); walk(beside(), 1.2, vp); say('부사장님이 걸어옵니다', '누구를 데려갈까요?'); }, null, t);
+    t += 1.4;
+    tl.call(() => { ui.tick(); speak(`${name} 님, 저 좀 도와줘요.`, vp); say(`부사장님이 ${name} 호출`, '대표님 눈치를 봅니다.'); }, null, t);
+    t += 1.9;
+    tl.call(() => {
+      ui.hit(false);
+      ui.heart(76);
+      speak('어... 그래요. 데려가요.');
+      unitOf(name).classList.remove('tense');
+      unitOf(name).querySelector('.free').textContent = '부사장 호출';
+      unitOf(name).classList.add('safe');
+      stepOut(name);
+      moves.push(gsap.to(vp, { ...outside(), duration: 1.7, ease: 'none', onComplete: () => gsap.set(vp, { autoAlpha: 0 }) }));
+      say('부사장님 호출', `${name}, 부사장님을 따라나섭니다. 면담에서 빠졌습니다.`);
+    }, null, t);
+    t += 2.4;
+    tl.call(() => {
+      ui.heart(when === 'tour' ? 84 : 108);
+      if (when === 'tour') { speak('어디까지 했더라...'); say('부사장님이 떠났습니다', '대표님은 아직 안 갔습니다.'); return; }
+      speak('그럼 남은 사람 중에...');
+      say('다시 고릅니다', '대표님이 남은 자리를 둘러봅니다.');
+    }, null, t);
+    t += 1.9;
+  }
+  vpAt('before');
+
   /* 부른 사람의 이동. part 0 은 자리, 1 은 문 앞 */
   const person = (name) => unitOf(name).querySelector('.person');
   const move = (name, part, duration) => {
@@ -343,6 +394,7 @@ function play(names, result, ui) {
           speak(shuffle(['그러면...', '누구였더라...', '그럼 말고...'])[0]);
         }, null, t);
         t += 1.3;
+        vpAt('call', k, round);
       };
 
       tl.call(() => {

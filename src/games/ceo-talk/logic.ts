@@ -70,26 +70,59 @@ function pickLeaves(names, result) {
   return [{ name, ok, caught, gone: ok && !caught }];
 }
 
+/*
+ * 부사장님 호출: 75% 확률로 와서 한 명을 데려간다(많아도 한 명). 데려간 사람은 면담에서 빠지므로 면담자가 아닌 사람 중에서 고른다.
+ * 면담자가 아닌 사람이 한 명뿐이면 데려가는 순간 결과가 드러나므로 오지 않는다
+ */
+function pickVp(result) {
+  if (result.safe.length < 2 || randomInt(4) === 0) return null;
+  return shuffle(result.safe)[0];
+}
+
+/*
+ * 부사장님이 오는 때는 판마다 다르다: 순회 도중(tour, at번째로 말을 건 직후), 면담 직전(before),
+ * 불렀다가 돌려보낸 직후(call, round 번째 면담의 at번째 호출 뒤). 데려간 뒤에는 그 사람이 다시 나오지 않는 때만 고른다
+ */
+function pickVpTime(name, visits, plan, leaves, rounds) {
+  const calls = rounds.flatMap((chain, round) => chain.map((c, at) => ({ name: c.name, round, at, fake: at < chain.length - 1 })));
+  const lastCall = calls.map((c) => c.name).lastIndexOf(name);
+  const kinds = [];
+  /* 면담자가 아니므로, 불린 적이 있다면 그 뒤에 돌려보낸 순간이 반드시 있다. 불린 적이 없으면 면담 직전도 된다 */
+  const after = calls.filter((c, i) => c.fake && i >= lastCall).map(({ round, at }) => ({ when: 'call', round, at }));
+  if (after.length) kinds.push(after);
+  if (lastCall < 0) {
+    kinds.push([{ when: 'before' }]);
+    const busy = plan.some((o) => o.name === name) || leaves.some((l) => l.ok && l.name === name);
+    if (!busy) kinds.push(visits.map((_, i) => ({ when: 'tour', at: i + 1 })).filter((s) => s.at > visits.indexOf(name)));
+  }
+  return { name, ...shuffle(shuffle(kinds)[0])[0] };
+}
+
 /* 말 거는 사람과 부르는 순서는 무작위다. 중간까지만 보고는 누가 면담자인지 알 수 없다 */
 function buildTour(names, result) {
-  const plan = pickOutings(names, result);
+  /* 먼저 정해 두고, 외근·반차로 아주 나가는 사람은 나머지에서 고른다 */
+  const vp = pickVp(result);
+  const free = { ...result, safe: result.safe.filter((n) => n !== vp) };
+  const plan = pickOutings(names, free);
   const away = plan.map((o) => o.name);
   const back = plan.filter((o) => o.back).map((o) => o.name);
   const here = names.filter((n) => !away.includes(n));
-  const leaves = pickLeaves(here, { ...result, safe: result.safe.filter((n) => !away.includes(n)) });
+  const leaves = pickLeaves(here, { ...free, safe: free.safe.filter((n) => !away.includes(n)) });
   const stay = [...here, ...back].filter((n) => !leaves.some((x) => x.gone && x.name === n));
   /* 자리에 있는 사람의 절반(올림)에서 전원 사이. 몇 명에게 말을 걸지도 매번 다르다 */
   const seated = here;
   const least = Math.ceil(seated.length / 2);
   const size = least + randomInt(seated.length - least + 1);
   const visits = shuffle(seated).slice(0, size);
+  const rounds = shuffle(result.payers).map((payer, i, all) =>
+    buildCalls(stay.filter((n) => !all.slice(0, i).includes(n)), payer, i ? Math.min(1, pickFakes()) : pickFakes()));
   return {
     visits,
     /* when: 0 은 대표님이 나오기 전, k 는 k번째로 말을 건 직후 */
     outings: plan.map(({ name, early, back }) => ({ name, back, when: early ? 0 : 1 + randomInt(visits.length) })),
     leaves,
-    rounds: shuffle(result.payers).map((payer, i, all) =>
-      buildCalls(stay.filter((n) => !all.slice(0, i).includes(n)), payer, i ? Math.min(1, pickFakes()) : pickFakes()))
+    vp: vp && pickVpTime(vp, visits, plan, leaves, rounds),
+    rounds
   };
 }
 
