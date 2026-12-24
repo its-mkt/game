@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { draw } from '../common/draw';
-import { buildTour } from './ceo-talk/logic';
+import { buildTour, countEvents, minEvents } from './ceo-talk/logic';
 import { buildCase } from './warehouse-cctv/logic';
 import * as ransom from './ransomware/logic';
 import { buildRace as buildCart } from './cart-race/logic';
@@ -71,6 +71,13 @@ describe.each(CASES)('%i명 중 %i명', (n, k) => {
     /* 표준편차 1%p 의 다섯 배 넘게 벗어나면 실패 */
     else expect(Math.abs(came / runs - 0.75)).toBeLessThan(0.06);
     if (n - k >= 2) expect([...times].sort()).toEqual(['before', 'call', 'tour']);
+  });
+
+  it('1 대표님 면담: 변수가 인원의 절반(올림)만큼은 반드시 나옴', () => {
+    expect([2, 3, 4, 5, 6].map(minEvents)).toEqual([1, 2, 2, 3, 3]);
+    for (let i = 0; i < 1000; i++) {
+      expect(countEvents(buildTour(names, draw(names, k)) as Any)).toBeGreaterThanOrEqual(minEvents(n));
+    }
   });
 
   it('2 창고 CCTV: 물주는 모든 단서와 맞고, 풀려난 사람은 물주가 아님', () => {

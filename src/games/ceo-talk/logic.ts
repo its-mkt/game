@@ -99,9 +99,8 @@ function pickVpTime(name, visits, plan, leaves, rounds) {
 }
 
 /* 말 거는 사람과 부르는 순서는 무작위다. 중간까지만 보고는 누가 면담자인지 알 수 없다 */
-function buildTour(names, result) {
-  /* 먼저 정해 두고, 외근·반차로 아주 나가는 사람은 나머지에서 고른다 */
-  const vp = pickVp(result);
+function arrange(names, result, vp) {
+  /* 부사장님이 데려갈 사람은 정해져 있으므로, 외근·반차로 아주 나가는 사람은 나머지에서 고른다 */
   const free = { ...result, safe: result.safe.filter((n) => n !== vp) };
   const plan = pickOutings(names, free);
   const away = plan.map((o) => o.name);
@@ -126,4 +125,33 @@ function buildTour(names, result) {
   };
 }
 
-export { buildTour };
+/* 한 판에 나온 변수의 수: 외근·외근 복귀·반차 신청·반차 붙잡힘·부사장님 호출·고객 전화·불렀다 돌려보냄·문 앞 대화 */
+function countEvents({ outings, leaves, vp, rounds }) {
+  const calls = rounds.flat();
+  const count = (list, test) => list.filter(test).length;
+  return outings.length + count(outings, (o) => o.back)
+    + leaves.length + count(leaves, (l) => l.caught)
+    + (vp ? 1 : 0)
+    + count(calls, (c) => c.phone) + count(calls, (c) => c.stage)
+    /* 문 앞 대화는 문 앞까지 간 사람에게만 보인다 */
+    + count(calls, (c) => c.door && (c.stage === 0 || c.stage === 3));
+}
+
+/* 한 판에 꼭 나와야 하는 변수의 수. 인원의 절반(올림): 2명 1번, 3~4명 2번, 5~6명 3번 */
+const minEvents = (n) => Math.ceil(n / 2);
+
+/*
+ * 변수가 모자라면 동선만 다시 짠다. 추첨 결과(result)는 건드리지 않으므로 당첨 확률은 그대로다.
+ * 부사장님이 올지는 한 번만 정한다(다시 뽑으면 75% 가 달라진다)
+ */
+function buildTour(names, result) {
+  const vp = pickVp(result);
+  let best = arrange(names, result, vp);
+  for (let i = 0; i < 2000 && countEvents(best) < minEvents(names.length); i++) {
+    const next = arrange(names, result, vp);
+    if (countEvents(next) > countEvents(best)) best = next;
+  }
+  return best;
+}
+
+export { buildTour, countEvents, minEvents };
